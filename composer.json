@@ -28,7 +28,8 @@
   "autoload-dev": {
     "psr-4": {
       "Tests\\": "tests/",
-      "WC\\Auction\\Tests\\": "tests/"
+      "WC\\Auction\\Tests\\": "tests/",
+      "Yith\\Auctions\\Tests\\": "tests/"
     }
   },
   "config": {

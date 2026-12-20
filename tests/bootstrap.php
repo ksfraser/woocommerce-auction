@@ -48,6 +48,17 @@ if ( ! defined( 'WcAuction_VERSION' ) ) {
     define( 'WcAuction_VERSION', '1.2.4' );
 }
 
+if ( ! defined( 'YITH_WCACT_VERSION' ) ) {
+    define( 'YITH_WCACT_VERSION', '1.2.4' );
+}
+if ( ! defined( 'YITH_WCACT_PATH' ) ) {
+    define( 'YITH_WCACT_PATH', dirname( __DIR__ ) . '/' );
+}
+if ( ! defined( 'YITH_WCACT_FILE' ) ) {
+    define( 'YITH_WCACT_FILE', dirname( __DIR__ ) . '/init.php' );
+}
+
+
 if ( ! defined( 'WcAuction_PATH' ) ) {
     define( 'WcAuction_PATH', dirname( __DIR__ ) . '/' );
 }
