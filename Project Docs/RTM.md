@@ -22,7 +22,7 @@
 | FR-102 | FR | Reserve price enforcement | `src/ksfraser/Wordpress/Woocommerce/Auction/Domain/ReservePriceValidator.php` | `tests/Unit/Domain/ReservePriceValidatorTest.php` | UC-100 | Implemented, tested |
 | FR-103 | FR | Entry fees | `src/ksfraser/Wordpress/Woocommerce/Auction/Domain/EntryFeeCalculator.php` | `tests/Unit/Domain/EntryFeeCalculatorTest.php` | UC-101 | Implemented, tested |
 | FR-104 | FR | Commission | `src/ksfraser/Wordpress/Woocommerce/Auction/Domain/Commission/` | `tests/Unit/Domain/CommissionCalculatorTest.php` | UC-101 | Implemented, tested |
-| FR-105 | FR | Post-auction automation/notifications | planned | none | UC-101 | Planned |
+| FR-105 | FR | Post-auction automation/notifications | `src/ksfraser/Wordpress/Woocommerce/Auction/Domain/AuctionOutcome.php`, `.../AuctionOutcomeDeterminer.php` | `tests/Unit/Domain/AuctionOutcomeDeterminerTest.php` | UC-101 | Implemented, tested |
 
 ## Coverage summary
 - Requirements with code: 12 (legacy YITH, untested)
