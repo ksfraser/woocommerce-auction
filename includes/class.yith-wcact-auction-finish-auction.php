@@ -18,7 +18,8 @@ if ( ! defined( 'YITH_WCACT_VERSION' ) ) {
  * @package    Yithemes
  * @since      Version 1.0.0
  * @author     Your Inspiration Themes
- *
+ * @requirement FR-007
+ * @babok FR-007
  */
 
 if ( ! class_exists( 'YITH_Auction_Finish_Auction' ) ) {

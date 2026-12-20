@@ -8,6 +8,7 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
  * Calculates the next valid bid using configured increment ranges.
  *
  * @requirement FR-101
+ * @babok FR-101
  */
 final class BidIncrementCalculator
 {

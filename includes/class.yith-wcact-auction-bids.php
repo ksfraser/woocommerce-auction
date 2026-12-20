@@ -16,8 +16,10 @@ if ( !class_exists( 'YITH_WCACT_Bids' ) ) {
     /**
      * YITH_WCACT_Bids
      *
-     * @since 1.0.0
-     */
+    * @since 1.0.0
+    * @requirement FR-004
+    * @babok FR-004
+   */
     class YITH_WCACT_Bids {
 
         /**

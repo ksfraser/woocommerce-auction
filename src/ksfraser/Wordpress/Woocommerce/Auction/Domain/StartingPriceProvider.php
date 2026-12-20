@@ -8,6 +8,7 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
  * Provides an explicit starting price separate from the product price.
  *
  * @requirement FR-100
+ * @babok FR-100
  */
 final class StartingPriceProvider
 {

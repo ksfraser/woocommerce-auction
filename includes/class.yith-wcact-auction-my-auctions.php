@@ -11,7 +11,8 @@ if ( ! defined( 'YITH_WCACT_VERSION' ) ) {
  * @package    Yithemes
  * @since      Version 1.0.0
  * @author     Carlos Rodríguez <carlos.rodriguez@yourinspiration.it>
- *
+ * @requirement FR-006
+ * @babok FR-006
  */
 class YITH_Auctions_My_Auctions {
 

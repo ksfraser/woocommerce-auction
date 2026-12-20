@@ -15,8 +15,10 @@ if ( !class_exists( 'YITH_WCACT_Auction_Ajax' ) ) {
     /**
      * YITH_WCACT_Auction_Ajax
      *
-     * @since 1.0.0
-     */
+    * @since 1.0.0
+    * @requirement FR-002
+    * @babok FR-002
+   */
     class YITH_WCACT_Auction_Ajax
     {
 

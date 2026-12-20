@@ -8,6 +8,7 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
  * Provides the configured entry fee for participating in an auction.
  *
  * @requirement FR-103
+ * @babok FR-103
  */
 final class EntryFeeCalculator
 {

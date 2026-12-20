@@ -8,6 +8,7 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain\Commission;
  * Computes commission on a winning bid by delegating to a commission model.
  *
  * @requirement FR-104
+ * @babok FR-104
  */
 final class CommissionCalculator
 {

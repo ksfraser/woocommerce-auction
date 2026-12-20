@@ -8,6 +8,7 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
  * Determines the outcome of an auction once it has ended.
  *
  * @requirement FR-105
+ * @babok FR-105
  */
 final class AuctionOutcomeDeterminer
 {

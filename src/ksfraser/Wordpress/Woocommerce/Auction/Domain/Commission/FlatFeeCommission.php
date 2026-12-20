@@ -8,6 +8,7 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain\Commission;
  * Commission as a fixed flat fee per auction.
  *
  * @requirement FR-104
+ * @babok FR-104
  */
 final class FlatFeeCommission implements CommissionModel
 {

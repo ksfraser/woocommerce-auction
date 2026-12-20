@@ -8,6 +8,7 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain\Commission;
  * Commission as a percentage of the bid with a configurable minimum.
  *
  * @requirement FR-104
+ * @babok FR-104
  */
 final class HybridCommission implements CommissionModel
 {

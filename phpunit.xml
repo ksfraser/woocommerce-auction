@@ -5,18 +5,19 @@
     bootstrap="tests/bootstrap.php"
     colors="true"
     verbose="true"
-    beStrictAboutTestsThatDoNotTestAnything="false"
-    beStrictAboutOutputDuringTests="false"
+    beStrictAboutTestsThatDoNotTestAnything="true"
+    beStrictAboutOutputDuringTests="true"
+    failOnRisky="true"
+    failOnWarning="true"
+    failOnSkipped="true"
 >
     <testsuites>
         <testsuite name="unit">
             <directory suffix="Test.php">tests/Unit</directory>
-            <directory suffix="Test.php">tests/unit</directory>
         </testsuite>
     </testsuites>
     <coverage>
         <include>
-            <directory suffix=".php">includes</directory>
             <directory suffix=".php">src</directory>
         </include>
         <report>

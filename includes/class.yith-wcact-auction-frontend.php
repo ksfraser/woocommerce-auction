@@ -18,7 +18,8 @@ if ( !defined( 'YITH_WCACT_VERSION' ) ) {
  * @package    Yithemes
  * @since      Version 1.0.0
  * @author     Carlos Rodríguez <carlos.rodriguez@yourinspiration.it>
- *
+ * @requirement FR-005
+ * @babok FR-005
  */
 if ( !class_exists( 'YITH_Auction_Frontend' ) ) {
 

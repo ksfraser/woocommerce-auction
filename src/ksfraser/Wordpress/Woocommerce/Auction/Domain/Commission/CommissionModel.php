@@ -8,6 +8,7 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain\Commission;
  * Contract for commission calculation models.
  *
  * @requirement FR-104
+ * @babok FR-104
  */
 interface CommissionModel
 {

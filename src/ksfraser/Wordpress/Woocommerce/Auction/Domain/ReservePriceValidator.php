@@ -8,6 +8,7 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
  * Determines whether a bid meets the reserve price.
  *
  * @requirement FR-102
+ * @babok FR-102
  */
 final class ReservePriceValidator
 {

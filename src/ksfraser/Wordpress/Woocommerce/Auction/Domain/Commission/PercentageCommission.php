@@ -8,6 +8,7 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain\Commission;
  * Commission as a percentage of the winning bid.
  *
  * @requirement FR-104
+ * @babok FR-104
  */
 final class PercentageCommission implements CommissionModel
 {

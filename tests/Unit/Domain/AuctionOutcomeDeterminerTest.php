@@ -27,6 +27,7 @@ final class AuctionOutcomeDeterminerTest extends TestCase
         $this->assertTrue($outcome->is_reserve_met());
         $this->assertSame(2, $outcome->winner_user_id());
         $this->assertSame(110.0, $outcome->winning_bid());
+        $this->assertTrue($outcome->has_winner());
     }
 
     /**

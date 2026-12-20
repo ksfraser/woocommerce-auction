@@ -8,6 +8,7 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
  * Immutable outcome of an ended auction.
  *
  * @requirement FR-105
+ * @babok FR-105
  */
 final class AuctionOutcome
 {
