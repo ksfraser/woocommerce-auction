@@ -18,7 +18,7 @@
 | FR-006 | FR | My auctions/bid history | `includes/class.yith-wcact-auction-my-auctions.php` | none | UC-006 | Implemented, untested |
 | FR-007 | FR | Finish/winner payment flow | `includes/class.yith-wcact-auction-finish-auction.php` | none | UC-005 | Implemented, untested |
 | FR-100 | FR | Starting price provider | `src/ksfraser/Wordpress/Woocommerce/Auction/Domain/StartingPriceProvider.php` | `tests/Unit/Domain/StartingPriceProviderTest.php` | UC-100 | Implemented, tested |
-| FR-101 | FR | Bid increment rules | planned | none | UC-100 | Planned |
+| FR-101 | FR | Bid increment rules | `src/ksfraser/Wordpress/Woocommerce/Auction/Domain/BidIncrementCalculator.php` | `tests/Unit/Domain/BidIncrementCalculatorTest.php` | UC-100 | Implemented, tested |
 | FR-102 | FR | Reserve price enforcement | planned | none | UC-100 | Planned |
 | FR-103 | FR | Entry fees | planned | none | UC-101 | Planned |
 | FR-104 | FR | Commission | planned | none | UC-101 | Planned |
