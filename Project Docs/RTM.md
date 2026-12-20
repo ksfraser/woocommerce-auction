@@ -20,7 +20,7 @@
 | FR-100 | FR | Starting price provider | `src/ksfraser/Wordpress/Woocommerce/Auction/Domain/StartingPriceProvider.php` | `tests/Unit/Domain/StartingPriceProviderTest.php` | UC-100 | Implemented, tested |
 | FR-101 | FR | Bid increment rules | `src/ksfraser/Wordpress/Woocommerce/Auction/Domain/BidIncrementCalculator.php` | `tests/Unit/Domain/BidIncrementCalculatorTest.php` | UC-100 | Implemented, tested |
 | FR-102 | FR | Reserve price enforcement | `src/ksfraser/Wordpress/Woocommerce/Auction/Domain/ReservePriceValidator.php` | `tests/Unit/Domain/ReservePriceValidatorTest.php` | UC-100 | Implemented, tested |
-| FR-103 | FR | Entry fees | planned | none | UC-101 | Planned |
+| FR-103 | FR | Entry fees | `src/ksfraser/Wordpress/Woocommerce/Auction/Domain/EntryFeeCalculator.php` | `tests/Unit/Domain/EntryFeeCalculatorTest.php` | UC-101 | Implemented, tested |
 | FR-104 | FR | Commission | planned | none | UC-101 | Planned |
 | FR-105 | FR | Post-auction automation/notifications | planned | none | UC-101 | Planned |
 
