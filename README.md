@@ -54,15 +54,15 @@ This project prioritizes **minimal modifications to original code** through care
 
 ```
 Original YITH Code (Untouched)          ksfraser Extensions (Isolated)
-├── includes/class.yith-wcact-*.php     ├── includes/ksfraser/
+├── includes/class.yith-wcact-*.php     ├── src/ksfraser/Wordpress/Woocommerce/Auction/
 ├── templates/admin/                    ├── templates/ksfraser/
-├── templates/frontend/                 └── tests/Unit/ksfraser/
+├── templates/frontend/                 └── tests/Unit/
 └── assets/
 ```
 
 **Key Principles**:
 - ✅ No modifications to original YITH method signatures
-- ✅ All new features in `ksfraser\` namespace
+- ✅ All new features in `Ksfraser\Wordpress\Woocommerce\Auction\` namespace
 - ✅ New UI in isolated templates
 - ✅ WordPress hooks for integration
 - ✅ 100% test coverage for all ksfraser code
@@ -140,16 +140,16 @@ woocommerce-auction/
 1. **Write tests first (TDD)**
 ```bash
 # Create test file
-vim tests/Unit/ksfraser/YourFeature/YourClassTest.php
+vim tests/Unit/YourFeature/YourClassTest.php
 
 # Watch tests fail (RED)
-vendor/bin/phpunit tests/Unit/ksfraser/YourFeature/
+vendor/bin/phpunit tests/Unit/YourFeature/
 
 # Implement feature
-vim includes/ksfraser/YourFeature/YourClass.php
+vim src/ksfraser/Wordpress/Woocommerce/Auction/YourFeature/YourClass.php
 
 # Tests pass (GREEN)
-vendor/bin/phpunit tests/Unit/ksfraser/YourFeature/
+vendor/bin/phpunit tests/Unit/YourFeature/
 
 # Refactor & improve
 ```
@@ -160,7 +160,7 @@ vendor/bin/phpunit tests/Unit/ksfraser/YourFeature/
 vendor/bin/phpunit
 
 # Specific feature tests
-vendor/bin/phpunit tests/Unit/ksfraser/BidIncrement/
+vendor/bin/phpunit tests/Unit/BidIncrement/
 
 # With coverage report
 vendor/bin/phpunit --coverage-html coverage/
@@ -169,13 +169,13 @@ vendor/bin/phpunit --coverage-html coverage/
 3. **Code quality checks**
 ```bash
 # PHPStan static analysis
-vendor/bin/phpstan analyse includes/ksfraser/
+vendor/bin/phpstan analyse src/ksfraser/Wordpress/Woocommerce/Auction/
 
 # PHPMD complexity analysis
-vendor/bin/phpmd includes/ksfraser/ text cleancode
+vendor/bin/phpmd src/ksfraser/Wordpress/Woocommerce/Auction/ text cleancode
 
 # PHPCs style check
-vendor/bin/phpcs --standard=PSR2 includes/ksfraser/
+vendor/bin/phpcs --standard=PSR2 src/ksfraser/Wordpress/Woocommerce/Auction/
 ```
 
 ---
@@ -212,7 +212,7 @@ vendor/bin/phpunit tests/Unit/
 vendor/bin/phpunit tests/Integration/
 
 # Single test class
-vendor/bin/phpunit tests/Unit/ksfraser/BidIncrement/BidIncrementManagerTest.php
+vendor/bin/phpunit tests/Unit/BidIncrement/BidIncrementManagerTest.php
 
 # Single test method
 vendor/bin/phpunit --filter testCalculateBidIncrement
@@ -253,12 +253,12 @@ apply_filters('yith_wcact_reserve_price_met', $is_met, $current_highest_bid, $re
 
 ### New Classes
 
-All new functionality accessible through `ksfraser\` namespace:
+All new functionality accessible through `Ksfraser\Wordpress\Woocommerce\Auction\` namespace:
 
 ```php
-use ksfraser\BidIncrement\BidIncrementManager;
-use ksfraser\ReservePrice\ReservePriceValidator;
-use ksfraser\StartingPrice\StartingPriceProvider;
+use Ksfraser\Wordpress\Woocommerce\Auction\BidIncrement\BidIncrementManager;
+use Ksfraser\Wordpress\Woocommerce\Auction\ReservePrice\ReservePriceValidator;
+use Ksfraser\Wordpress\Woocommerce\Auction\StartingPrice\StartingPriceProvider;
 
 $manager = new BidIncrementManager($product_id);
 $next_bid = $manager->calculateNextValidBid($current_bid);
@@ -302,7 +302,7 @@ We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for:
 - [ ] Code follows PSR-2/PSR-4 standards
 - [ ] PHPDoc blocks complete with requirement ID
 - [ ] No modifications to original YITH method signatures (or documented with reason)
-- [ ] New code in `ksfraser\` namespace
+- [ ] New code in `Ksfraser\Wordpress\Woocommerce\Auction\` namespace
 
 ---
 

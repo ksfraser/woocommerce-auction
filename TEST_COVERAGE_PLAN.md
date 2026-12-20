@@ -192,7 +192,7 @@ tests/Unit/YITH/
 
 ### Feature 1: Entry Fees (REQ-ENTRY-FEES-001 through 006)
 
-**Test File**: `tests/Unit/ksfraser/EntryFees/EntryFeesTest.php`
+**Test File**: `tests/Unit/EntryFees/EntryFeesTest.php`
 
 ```php
 // Feature specs from requirements:
@@ -212,7 +212,7 @@ tests:
 
 ### Feature 2: Commission (REQ-COMMISSION-001 through 004)
 
-**Test File**: `tests/Unit/ksfraser/Commission/CommissionTest.php`
+**Test File**: `tests/Unit/Commission/CommissionTest.php`
 
 ```php
 tests:
@@ -229,7 +229,7 @@ tests:
 
 ### Feature 3: Post-Auction Processing (REQ-POST-AUCTION-001 through 005)
 
-**Test File**: `tests/Unit/ksfraser/PostAuction/PostAuctionProcessorTest.php`
+**Test File**: `tests/Unit/PostAuction/PostAuctionProcessorTest.php`
 
 ```php
 tests:
@@ -248,7 +248,7 @@ tests:
 
 ### Feature 4: Notifications (REQ-NOTIFICATIONS-001 through 004)
 
-**Test File**: `tests/Unit/ksfraser/Notifications/NotificationTest.php`
+**Test File**: `tests/Unit/Notifications/NotificationTest.php`
 
 ```php
 tests:
@@ -307,13 +307,13 @@ Phase 3b: Commission
 vendor/bin/phpunit
 
 # Run only new ksfraser tests
-vendor/bin/phpunit tests/Unit/ksfraser/
+vendor/bin/phpunit tests/Unit/
 
 # Run with coverage report
 vendor/bin/phpunit --coverage-html coverage/
 
 # Run single test file
-vendor/bin/phpunit tests/Unit/ksfraser/BidIncrement/BidIncrementManagerTest.php
+vendor/bin/phpunit tests/Unit/BidIncrement/BidIncrementManagerTest.php
 
 # Run specific test method
 vendor/bin/phpunit --filter testEntryFeeCalculation_WithPercentageFee

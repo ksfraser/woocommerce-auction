@@ -19,8 +19,8 @@
 - **Marker**: All modifications to original YITH files include `@modified-by ksfraser` comment
 
 ### 2. Extended Features (ksfraser Namespace)
-- Located in: `includes/ksfraser/`
-- **Namespace**: `ksfraser\` (prevents collision with `Yith\` namespace)
+- Located in: `src/ksfraser/Wordpress/Woocommerce/Auction/`
+- **Namespace**: `Ksfraser\Wordpress\Woocommerce\Auction\` (prevents collision with `Yith\` namespace)
 - **Principle**: Single Responsibility Principle (SRP)
 - **Approach**: New functionality in separate classes, not modifying original behavior
 
@@ -97,9 +97,9 @@ $starting_price = apply_filters(
 );
 
 // ksfraser Addition:
-// /includes/ksfraser/StartingPrice/StartingPriceProvider.php
+// /src/ksfraser/Wordpress/Woocommerce/Auction/StartingPrice/StartingPriceProvider.php
 add_filter('yith_wcact_starting_price', [
-    'ksfraser\\StartingPrice\\StartingPriceProvider',
+    'Ksfraser\Wordpress\Woocommerce\Auction\\StartingPrice\\StartingPriceProvider',
     'get_starting_price'
 ], 10, 2);
 ```
@@ -118,7 +118,7 @@ ksfraser Implementation (isolated, reusable):
 ```php
 <!-- templates/ksfraser/admin/bid-increment-ranges.php -->
 <?php
-$ranges = new ksfraser\BidIncrement\BidIncrementManager($product_id);
+$ranges = new Ksfraser\Wordpress\Woocommerce\Auction\BidIncrement\BidIncrementManager($product_id);
 $ranges->render_settings_ui();
 ?>
 ```
@@ -142,7 +142,7 @@ $ranges->render_settings_ui();
 ❌ Modify asset paths or templates paths in original files  
 
 ### If You Must Modify Original Code:
-1. Copy the entire class to `includes/ksfraser/{FeatureName}/`
+1. Copy the entire class to `src/ksfraser/Wordpress/Woocommerce/Auction/{FeatureName}/`
 2. Add `@version-extended` to class docblock
 3. List all modifications in docblock `@modifications` section
 4. Keep original in place for reference
@@ -182,9 +182,9 @@ All ksfraser classes should:
 
 Example:
 ```php
-namespace ksfraser\BidIncrement;
+namespace Ksfraser\Wordpress\Woocommerce\Auction\BidIncrement;
 
-use ksfraser\BidIncrement\Validator\BidIncrementValidator;
+use Ksfraser\Wordpress\Woocommerce\Auction\BidIncrement\Validator\BidIncrementValidator;
 
 class BidIncrementManager {
     private BidIncrementValidator $validator;
@@ -210,10 +210,10 @@ class BidIncrementManager {
 - Achieve baseline coverage improvements
 
 ### Phase 3: v1.4.0 Features (TDD-First)
-- Entry Fees: `ksfraser\EntryFees\`
-- Commission: `ksfraser\Commission\`
-- Post-Auction: `ksfraser\PostAuction\`
-- Notifications: `ksfraser\Notifications\`
+- Entry Fees: `Ksfraser\Wordpress\Woocommerce\Auction\EntryFees\`
+- Commission: `Ksfraser\Wordpress\Woocommerce\Auction\Commission\`
+- Post-Auction: `Ksfraser\Wordpress\Woocommerce\Auction\PostAuction\`
+- Notifications: `Ksfraser\Wordpress\Woocommerce\Auction\Notifications\`
 - **Each feature**: 100% coverage before implementation
 
 ---
@@ -223,7 +223,7 @@ class BidIncrementManager {
 Before merging any PR:
 
 - [ ] No modifications to original YITH file methods exist (or documented with reason)
-- [ ] All new code in `ksfraser\` namespace
+- [ ] All new code in `Ksfraser\Wordpress\Woocommerce\Auction\` namespace
 - [ ] All new templates in `templates/ksfraser/`
 - [ ] Unit test coverage ≥ 100% for new code
 - [ ] Integration tests verify hook/filter interactions

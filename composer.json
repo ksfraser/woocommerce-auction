@@ -1,0 +1,31 @@
+{
+  "name": "ksfraser/woocommerce-auction",
+  "description": "Auctions for WooCommerce (YITH fork refactor)",
+  "type": "wordpress-plugin",
+  "license": "GPL-3.0-or-later",
+  "require": {
+    "php": ">=7.3",
+    "ksfraser/wordpress": "dev-main as 0.1.0",
+    "ksfraser/woocommerce": "dev-main"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^9.6",
+    "ksfraser/mock-wordpress": "dev-main as 1.0.0",
+    "ksfraser/mock-woocommerce": "dev-main"
+  },
+  "autoload": {
+    "psr-4": {
+      "ksfraser\\Wordpress\\Woocommerce\\Auction\\": "src/ksfraser/Wordpress/Woocommerce/Auction/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "config": {
+    "platform": {
+      "php": "7.3.0"
+    }
+  }
+}
