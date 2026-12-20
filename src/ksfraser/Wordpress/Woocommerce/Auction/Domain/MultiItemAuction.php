@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
 
 /**
- * Multi-item auction: N identical items available, bidders bid a max amount
- * for a quantity. The highest bids win items up to available stock; the top X
- * bids apply against the X items. A bidder may bid on fewer items than the
- * total. Each item is tracked individually for auditability.
+ * Multi-item auction: N identical items sold sequentially via per-item escalating
+ * (English) auctions. Each item is sold to the active bidder with the highest max
+ * bid at their max bid price (or starting price if only one active bidder).
+ * Bidders drop out after reaching their max quantity. Every item won is tracked
+ * individually (item number) for auditability.
  *
- * Allocation policy (matches specified examples):
- *   1. Sort bids by max amount DESC, then placement order ASC (first bidder at
- *      a given price wins ties).
- *   2. Walk the sorted list; each bidder receives up to their requested
- *      quantity, capped at remaining stock.
- *   3. Item numbers are assigned sequentially (1, 2, 3, ...) so every winner's
- *      specific items are known for audit.
+ * Allocation policy:
+ *   1. Items sold sequentially 1..N.
+ *   2. For each item, active bidders (remaining qty > 0) participate.
+ *   3. Winner = active bidder with highest max bid.
+ *   4. Price = winner's max bid if ≥2 active bidders, else starting price.
+ *   5. Winner's remaining qty decrements by 1.
  *
- * Every bidder pays their max bid amount × quantity won.
+ * Every bidder pays their max bid × quantity won.
  *
  * @requirement FR-300
  * @requirement FR-301
@@ -28,7 +28,7 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
  * @babok FR-302
  *
  * Class Relationships:
- *   MultiItemAuction --uses--> MultiBid
+ *   MultiItemAuction --uses--> BidderBid
  *   MultiItemAuction --creates--> MultiItemOutcome, MultiItemWinner
  */
 final class MultiItemAuction
@@ -36,81 +36,112 @@ final class MultiItemAuction
     /** @var int */
     private $totalItems;
 
-    /** @var array<int, array{bid: MultiBid, order: int}> */
-    private $bids = [];
+    /** @var float */
+    private $startingPrice;
 
-    /** @var int */
-    private $nextOrder = 1;
+    /** @var array<int, BidderBid> */
+    private $bidders = [];
 
-    public function __construct(int $totalItems)
+    /** @var array<int, int> */
+    private $remainingQty = [];
+
+    public function __construct(int $totalItems, float $startingPrice)
     {
         if ($totalItems < 0) {
             throw new \InvalidArgumentException('Total items cannot be negative');
         }
+        if ($startingPrice < 0) {
+            throw new \InvalidArgumentException('Starting price cannot be negative');
+        }
 
         $this->totalItems = $totalItems;
+        $this->startingPrice = $startingPrice;
     }
 
-    public function placeBid(MultiBid $bid): void
+    public function addBidderBid(BidderBid $bid): void
     {
-        if ($bid->quantity() > 0) {
-            $this->bids[] = array('bid' => $bid, 'order' => $this->nextOrder++);
+        if ($bid->maxQuantity() === 0) {
+            return; // zero-quantity bidders are ignored
         }
+
+        $this->bidders[$bid->userId()] = $bid;
+        $this->remainingQty[$bid->userId()] = $bid->maxQuantity();
     }
 
     public function determineOutcome(): MultiItemOutcome
     {
         $winners = [];
-        $remaining = $this->totalItems;
+        $remainingItems = $this->totalItems;
         $nextItem = 1;
 
-        // Sort by amount DESC, then order ASC (first bid at price wins ties).
-        $sorted = $this->bids;
-        usort(
-            $sorted,
-            function (array $a, array $b): int {
-                if ($a['bid']->amount() !== $b['bid']->amount()) {
-                    return $b['bid']->amount() <=> $a['bid']->amount();
+        for ($item = 1; $item <= $this->totalItems && $remainingItems > 0; $item++) {
+            // Find active bidders (remaining qty > 0)
+            $active = [];
+            foreach ($this->bidders as $userId => $bid) {
+                if ($this->remainingQty[$userId] > 0) {
+                    $active[$userId] = $bid;
                 }
-
-                return $a['order'] <=> $b['order'];
-            }
-        );
-
-        foreach ($sorted as $entry) {
-            if ($remaining <= 0) {
-                break;
             }
 
-            $bid = $entry['bid'];
-            $quantityWon = min($bid->quantity(), $remaining);
-            if ($quantityWon > 0) {
-                $itemNumbers = range($nextItem, $nextItem + $quantityWon - 1);
-                $nextItem += $quantityWon;
+            if (empty($active)) {
+                break; // no one left to bid
+            }
 
-                $winners[] = new MultiItemWinner(
-                    $bid->userId(),
-                    $bid->amount(),
-                    $quantityWon,
-                    $itemNumbers
+            // Find highest max bid among active bidders
+            $winnerUserId = null;
+            $winnerMaxBid = -1.0;
+            foreach ($active as $userId => $bid) {
+                if ($bid->maxBid() > $winnerMaxBid) {
+                    $winnerMaxBid = $bid->maxBid();
+                    $winnerUserId = $userId;
+                }
+            }
+
+            // Price: winner's max bid if multiple active bidders, else starting price
+            $price = count($active) > 1 ? $winnerMaxBid : $this->startingPrice;
+
+            $this->remainingQty[$winnerUserId]--;
+            $remainingItems--;
+
+            // Record item number for this winner
+            if (!isset($winners[$winnerUserId])) {
+                $winners[$winnerUserId] = new MultiItemWinner(
+                    $winnerUserId,
+                    $price,
+                    0,
+                    []
                 );
-
-                $remaining -= $quantityWon;
             }
+
+            // Rebuild immutable winner with incremented quantity and new item number
+            $existing = $winners[$winnerUserId];
+            $itemNumbers = $existing->itemNumbers();
+            $itemNumbers[] = $item;
+            $winners[$winnerUserId] = new MultiItemWinner(
+                $existing->userId(),
+                $existing->amount(),
+                $existing->quantityWon() + 1,
+                $itemNumbers
+            );
         }
 
-        $itemsAllocated = $this->totalItems - $remaining;
+        $itemsAllocated = $this->totalItems - $remainingItems;
 
         return new MultiItemOutcome(
-            $winners,
+            array_values($winners),
             $itemsAllocated,
-            $remaining,
-            count($winners) > 0
+            $remainingItems,
+            $itemsAllocated > 0
         );
     }
 
     public function totalItems(): int
     {
         return $this->totalItems;
+    }
+
+    public function startingPrice(): float
+    {
+        return $this->startingPrice;
     }
 }
