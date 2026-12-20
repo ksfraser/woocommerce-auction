@@ -5,7 +5,7 @@ Traceability is bidirectional: every requirement has code and at least one passi
 | Req ID | Type | Requirement | Code (current/planned) | Test | UAT | @babok | Status |
 |---|---|---|---|---|---|---|---|
 | BR-001 | BR | Auction product type in WooCommerce | `init.php`, `includes/class.yith-wcact-auction.php`, `includes/class.yith-wcact-auction-product.php` | none | UAT UC-001 | — | Implemented, untested |
-| BR-002 | BR | Customers place bids | `includes/class.yith-wcact-auction-ajax.php`, `includes/class.yith-wcact-auction-bids.php` | none | UAT UC-003 | — | Implemented, untested |
+| BR-002 | BR | Customers place bids | `includes/class.yith-wcact-auction-ajax.php`, `includes/class.yith-wcact-auction-bids.php`, `src/.../Auction/Repository/BidRepository.php` | `tests/Unit/Repository/BidRepositoryTest.php` | UAT UC-003 | BR-002 | Implemented, tested (bid persistence core) |
 | BR-003 | BR | Show auction state | `includes/class.yith-wcact-auction-frontend.php`, `templates/frontend/*`, `src/.../Auction/Domain/{AuctionLifecycle,CurrentBidProvider,BidReader}.php` | `tests/Unit/Domain/{AuctionLifecycle,CurrentBidProvider}Test.php` | UAT UC-002 | BR-003 | Implemented, tested (domain core) |
 | BR-004 | BR | Winner can pay | `includes/class.yith-wcact-auction-finish-auction.php` | none | UAT UC-005 | — | Implemented, untested |
 | BR-005 | BR | Admin bid/auction visibility | `includes/class.yith-wcact-auction-admin.php`, `includes/class.yith-wcact-auction-my-auctions.php` | none | UAT UC-006 | — | Implemented, untested |
@@ -15,7 +15,7 @@ Traceability is bidirectional: every requirement has code and at least one passi
 | FR-001 | FR | Register auction product type | `init.php`, `includes/class.yith-wcact-auction.php` | none | UC-001 | — | Implemented, untested |
 | FR-002 | FR | Admin auction fields | `includes/class.yith-wcact-auction-admin.php` | none | UC-001 | — | Implemented, untested |
 | FR-003 | FR | AJAX bid placement/validation | `includes/class.yith-wcact-auction-ajax.php` | `tests/Unit/Domain/BidValidatorTest.php` (validation core) | UC-003 | FR-003 | Implemented, partially tested |
-| FR-004 | FR | Bid DB persistence | `includes/class.yith-wcact-auction-db.php`, `includes/class.yith-wcact-auction-bids.php` | none | UC-003 | — | Implemented, untested |
+| FR-004 | FR | Bid DB persistence | `includes/class.yith-wcact-auction-db.php`, `includes/class.yith-wcact-auction-bids.php`, `src/.../Auction/Repository/BidRepository.php` | `tests/Unit/Repository/BidRepositoryTest.php` | UC-003 | FR-004 | Implemented, tested |
 | FR-005 | FR | Frontend display/countdown | `includes/class.yith-wcact-auction-frontend.php`, `templates/frontend/*`, `src/.../Auction/Domain/{AuctionLifecycle,CurrentBidProvider,BidReader}.php` | `tests/Unit/Domain/{AuctionLifecycle,CurrentBidProvider}Test.php` | UC-002 | FR-005 | Implemented, tested (domain core) |
 | FR-006 | FR | My auctions/bid history | `includes/class.yith-wcact-auction-my-auctions.php` | none | UC-006 | — | Implemented, untested |
 | FR-007 | FR | Finish/winner payment flow | `includes/class.yith-wcact-auction-finish-auction.php` | none | UC-005 | — | Implemented, untested |
@@ -30,8 +30,8 @@ Traceability is bidirectional: every requirement has code and at least one passi
 
 ## Coverage summary
 - Requirements with code: 22
-- Requirements with automated tests: 16 (FR-100..105, FR-200, FR-201, BR-003, FR-005 + FR-003 validation core)
+- Requirements with automated tests: 18 (FR-100..105, FR-200, FR-201, BR-003, FR-005, BR-002, FR-004 + FR-003 validation core)
 - Requirements planned only: 0
-- **Overall automated coverage: 73% of requirements (16/22) with passing tests**
+- **Overall automated coverage: 82% of requirements (18/22) with passing tests**
 - New `src/ksfraser/.../Auction/Domain/` code: 100% line & method coverage
 - Legacy YITH `includes/` code: 0% automated test coverage (tagged above; tests pending)
