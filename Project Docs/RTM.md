@@ -25,7 +25,7 @@
 | FR-105 | FR | Post-auction automation/notifications | `src/ksfraser/Wordpress/Woocommerce/Auction/Domain/AuctionOutcome.php`, `.../AuctionOutcomeDeterminer.php` | `tests/Unit/Domain/AuctionOutcomeDeterminerTest.php` | UC-101 | Implemented, tested |
 
 ## Coverage summary
-- Requirements with code: 12 (legacy YITH, untested)
-- Requirements with automated tests: 0
-- Requirements planned only: 7
-- **Overall automated coverage: 0% (not verifiable as passing)**
+- Requirements with code: 18 (12 legacy YITH untested + 6 new ksfraser tested)
+- Requirements with automated tests: 6 (FR-100, FR-101, FR-102, FR-103, FR-104, FR-105)
+- Requirements planned only: 0
+- **Overall automated coverage: 33% of requirements (6/18) with passing tests**
