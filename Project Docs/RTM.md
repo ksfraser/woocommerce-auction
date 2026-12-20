@@ -30,12 +30,13 @@ Traceability is bidirectional: every requirement has code and at least one passi
 | FR-300 | FR | Multi-item auction (per-item escalating; top N bids win N items, qty selection, tie-break by order, per-item audit tracking) | `src/.../Auction/Domain/{MultiItemAuction,BidderBid,MultiItemOutcome,MultiItemWinner}.php` | `tests/Unit/Domain/MultiItemAuctionTest.php` | UC-100 | FR-300 | Implemented, tested |
 | FR-301 | FR | Bid on quantity of items (bid N of M; zero/negative rejected; max bid × qty payable) | `src/.../Auction/Domain/{MultiItemAuction,BidderBid,MultiItemWinner}.php` | `tests/Unit/Domain/MultiItemAuctionTest.php` | UC-100 | FR-301 | Implemented, tested |
 | FR-302 | FR | Multi-winner: top X bids apply against X items; tie-break by bid order per product (first at price wins); lower bids lose when demand exceeds stock | `src/.../Auction/Domain/{MultiItemAuction,MultiItemOutcome,MultiItemWinner}.php` | `tests/Unit/Domain/MultiItemAuctionTest.php` | UC-100 | FR-302 | Implemented, tested |
-| FR-304 | FR | Inventory hold: regular stock held before activation; clearance items no hold | `src/.../Auction/Domain/{StockType,InventoryHoldPolicy,InventoryHoldDecision,DefaultInventoryHoldPolicy}.php` | `tests/Unit/Domain/InventoryHoldPolicyTest.php` | UC-100 | FR-304 | Implemented, tested |
+| FR-304 | FR | Inventory hold: regular stock held before activation; clearance items no hold | `src/.../Auction/Domain/{StockType,InventoryHoldPolicy,InventoryHoldDecision,DefaultInventoryHoldPolicy}.php`, `src/.../Auction/Service/{InventoryHoldManager,StockAdapter}.php` | `tests/Unit/Domain/InventoryHoldPolicyTest.php`, `tests/Unit/Service/InventoryHoldManagerTest.php` | UC-100 | FR-304 | Implemented, tested |
+| FR-305 | FR | Clone product to auction product type (admin clone screen, auction meta, inventory hold config) | `src/.../Auction/Service/ProductCloner.php`, `src/.../Auction/Integration/AdminCloneScreen.php` | `tests/Unit/Service/ProductClonerTest.php` | UC-100 | FR-305 | Implemented, tested (domain + admin UI) |
 
 ## Coverage summary
-- Requirements with code: 25
-- Requirements with automated tests: 22 (FR-100..105, FR-200, FR-201, FR-300..304, BR-003, FR-005, BR-002, FR-004 + FR-003 validation core)
+- Requirements with code: 26
+- Requirements with automated tests: 23 (FR-100..105, FR-200, FR-201, FR-300..305, BR-003, FR-005, BR-002, FR-004 + FR-003 validation core)
 - Requirements planned only: 0
-- **Overall automated coverage: 88% of requirements (22/25) with passing tests**
-- New `src/ksfraser/.../Auction/Domain/` code: 100% line & method coverage
+- **Overall automated coverage: 88% of requirements (23/26) with passing tests**
+- New `src/ksfraser/.../Auction/` code: 100% line & method coverage on domain + service layers
 - Legacy YITH `includes/` code: 0% automated test coverage (tagged above; tests pending)
