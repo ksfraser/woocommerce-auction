@@ -1,6 +1,6 @@
 <?php
 
-namespace Yith\Auctions\Tests;
+namespace Tests;
 
 use PHPUnit\Framework\TestCase;
 
