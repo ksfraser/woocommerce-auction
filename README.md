@@ -1,382 +1,184 @@
-# WooCommerce Auction Plugin
+# WooCommerce Auction
 
-Extended fork of YITH Auctions for WooCommerce with professional-grade testing infrastructure, enterprise features, and comprehensive documentation.
+Modern, extensible auction system for WooCommerce with real-time bidding, dynamic bid increments, and comprehensive admin controls.
 
----
-
-## About This Fork
-
-This project is a **maintained fork** of **YITH Auctions for WooCommerce v1.2.4**, originally created in **December 2018**.
-
-### Original Project
-- **Author**: YITH  
-- **License**: GPL 3.0  
-- **URL**: https://yithemes.com/themes/plugins/yith-auctions-for-woocommerce/
-- **Original Code Date**: December 2018
-- **Fork Repository Setup**: March 22, 2026
-
-### Why Fork?
-The original YITH plugin provided a solid foundation for auction functionality in WooCommerce, but lacked:
-- Entry fees and commission systems
-- Advanced bidding strategies (bid increments by price range)
-- Reserve price enforcement
-- Comprehensive test coverage (7% baseline)
-- Post-auction workflow automation
-- Professional notification system
-
-This fork extends the original with **enterprise-grade features** while maintaining full backward compatibility and **minimal modifications** to the original codebase.
-
----
+> **Note**: This is a community fork of [WooCommerce Auction](https://yithemes.com/themes/plugins/yith-woocommerce-auctions/). The original YITH plugin code is preserved in this repository for reference. This fork extends and maintains auction functionality independently.
 
 ## Features
 
-### Core (Original YITH)
-✅ Auction product type  
-✅ Bidding system  
-✅ Bid history tracking  
-✅ Product attributes  
-✅ WooCommerce integration  
+- **Auction Products**: Create auction-based products with start prices and reserve prices
+- **Dynamic Bid Increments**: Configure price-tier based bid increments (global or per-product)
+- **Real-Time Bidding**: AJAX-powered bidding with live bid history and notifications
+- **User Dashboard**: Dedicated "My Auctions" page for users to track their bids and winnings
+- **Admin Management**: Comprehensive settings panel and product metabox configuration
+- **Shop Display**: Auction badges, countdown timers, and formatted display
+- **Multi-Language Support**: Full WPML compatibility for global audiences
+- **Extensible Architecture**: Hook and filter system for custom functionality
 
-### Extended (This Fork)
-🆕 **Starting Price** - Define minimum starting bid  
-🆕 **Bid Increment Ranges** - Auto-increment bids by price range (e.g., $0-100: $5 increment, $100+: $10 increment)  
-🆕 **Reserve Price** - Auction requires minimum price to complete  
-🆕 **Entry Fees** - Charge bidders to participate  
-🆕 **Commission System** - Deduct percentage/fixed commission from winning bids  
-🆕 **Post-Auction Automation** - Auto-create orders, send notifications, process payments  
-🆕 **Advanced Notifications** - Outbid alerts, auction won notifications, admin reports  
+## Requirements
 
----
+- **PHP**: 7.3 or higher
+- **WordPress**: 4.0 or higher  
+- **WooCommerce**: 3.0 or higher
 
-## Code Organization
+## Installation
 
-This project prioritizes **minimal modifications to original code** through careful architecture:
+1. Download or clone the repository
+2. Place the `woocommerce-auction` folder in your WordPress plugins directory
+3. Activate the plugin through the WordPress admin panel
+4. Configure auction settings in WooCommerce → Auctions
 
-```
-Original YITH Code (Untouched)          ksfraser Extensions (Isolated)
-├── includes/class.yith-wcact-*.php     ├── src/ksfraser/Wordpress/Woocommerce/Auction/
-├── templates/admin/                    ├── templates/ksfraser/
-├── templates/frontend/                 └── tests/Unit/
-└── assets/
-```
+## Quick Start
 
-**Key Principles**:
-- ✅ No modifications to original YITH method signatures
-- ✅ All new features in `Ksfraser\Wordpress\Woocommerce\Auction\` namespace
-- ✅ New UI in isolated templates
-- ✅ WordPress hooks for integration
-- ✅ 100% test coverage for all ksfraser code
-- ✅ Comprehensive documentation of any modifications
+### Create an Auction Product
 
-See [CODE_ORGANIZATION.md](CODE_ORGANIZATION.md) for detailed architecture.
+1. Go to **Products** → **Add New**
+2. Select **Auction** from the product type dropdown
+3. Configure auction details:
+   - **Start Price**: Opening bid amount
+   - **Reserve Price**: Minimum acceptable bid (optional)
+   - **Start Date & Time**: When bidding begins
+   - **End Date & Time**: When bidding closes
+   - **Bid Increments**: Custom ranges (optional)
+4. Publish the product
 
----
+### Global Settings
 
-## Getting Started
+Navigate to **WooCommerce** → **Settings** → **Auctions** to configure:
 
-### Requirements
-- WordPress 4.0+
-- WooCommerce 3.0+
-- PHP 7.3+
-- MySQL 5.6+
+- Display options (show username, bid button placement)
+- Default bid increment ranges
+- Email notification preferences
+- Payment integration settings
 
-### Installation
+## Architecture
 
-1. **Clone the repository**
-```bash
-git clone https://github.com/ksfraser/woocommerce-auction.git
-cd woocommerce-auction
-```
+The plugin follows a **modular component-based architecture** with clear separation of concerns:
 
-2. **Install dependencies**
-```bash
-composer install
-```
+| Component | Responsibility |
+|-----------|-----------------|
+| `YITH_Auctions` | Core coordinator and singleton manager |
+| `WC_Product_Auction` | Custom product type extending WooCommerce product base |
+| `WcAuction_Bids` | Bid storage, retrieval, and validation |
+| `WcAuction_BidIncrement` | Price-tier increment management |
+| `WcAuction_Auction_Ajax` | Real-time AJAX bid submission |
+| `YITH_Auction_Admin` | Admin UI, settings, and product configuration |
+| `YITH_Auction_Frontend` | Frontend rendering and user-facing templates |
+| `WcAuction_Finish_Auction` | Auction completion and winner notification |
 
-3. **Link to WordPress**
-```bash
-# Copy to plugins directory
-cp -r . /path/to/wordpress/wp-content/plugins/woocommerce-auction
-```
-
-4. **Activate in WordPress**
-- Go to WordPress Admin → Plugins
-- Find "WooCommerce Auction" and click "Activate"
-
----
+For detailed architecture information, see [Project_Architecture_Blueprint.md](docs/Project_Architecture_Blueprint.md).
 
 ## Development
 
-### Project Structure
-
-```
-woocommerce-auction/
-├── includes/                    # PHP classes (YITH originals + ksfraser extensions)
-│   ├── class.yith-wcact-*.php    # Original YITH classes
-│   ├── ksfraser/                  # Extended features (SRP approach)
-│   │   ├── BidIncrement/
-│   │   ├── ReservePrice/
-│   │   ├── StartingPrice/
-│   │   └── Common/
-│   └── interface/               # Extension contracts
-├── templates/                   # HTML templates
-│   ├── admin/                    # YITH admin UI
-│   ├── frontend/                 # YITH frontend UI
-│   ├── ksfraser/                 # Extended feature UI
-│   └── woocommerce/              # WC compatibility
-├── tests/                       # Test suite
-│   ├── Unit/                     # Unit tests
-│   ├── Integration/              # Integration tests
-│   └── bootstrap.php             # Test setup
-├── assets/                      # CSS, JavaScript, images
-├── CODE_ORGANIZATION.md         # Architecture & modification guidelines
-├── TEST_COVERAGE_PLAN.md        # Testing strategy
-├── CONTRIBUTING.md              # Contribution guidelines
-└── init.php                     # Plugin entry point
-```
-
-### Development Workflow
-
-1. **Write tests first (TDD)**
-```bash
-# Create test file
-vim tests/Unit/YourFeature/YourClassTest.php
-
-# Watch tests fail (RED)
-vendor/bin/phpunit tests/Unit/YourFeature/
-
-# Implement feature
-vim src/ksfraser/Wordpress/Woocommerce/Auction/YourFeature/YourClass.php
-
-# Tests pass (GREEN)
-vendor/bin/phpunit tests/Unit/YourFeature/
-
-# Refactor & improve
-```
-
-2. **Run test suite**
-```bash
-# All tests
-vendor/bin/phpunit
-
-# Specific feature tests
-vendor/bin/phpunit tests/Unit/BidIncrement/
-
-# With coverage report
-vendor/bin/phpunit --coverage-html coverage/
-```
-
-3. **Code quality checks**
-```bash
-# PHPStan static analysis
-vendor/bin/phpstan analyse src/ksfraser/Wordpress/Woocommerce/Auction/
-
-# PHPMD complexity analysis
-vendor/bin/phpmd src/ksfraser/Wordpress/Woocommerce/Auction/ text cleancode
-
-# PHPCs style check
-vendor/bin/phpcs --standard=PSR2 src/ksfraser/Wordpress/Woocommerce/Auction/
-```
-
----
-
-## Testing
-
-### Current Coverage
-
-| Component | Coverage | Status |
-|-----------|----------|--------|
-| Mock Infrastructure | 100% | ✅ Complete |
-| ksfraser Extensions | 100% | ✅ In Progress |
-| Original YITH Code | 7.29% | ⏳ Baseline |
-
-### Test Phases
-
-**Phase 1 (Complete)**: Mock infrastructure packages  
-**Phase 1B**: Test factories for auction scenarios  
-**Phase 2**: Migrate existing YITH tests  
-**Phase 3**: TDD implementation of new features  
-
-See [TEST_COVERAGE_PLAN.md](TEST_COVERAGE_PLAN.md) for detailed test strategy.
-
-### Run Tests
+### Setup
 
 ```bash
-# All tests
-vendor/bin/phpunit
+# Install dev dependencies
+composer install --dev
 
-# Unit tests only
-vendor/bin/phpunit tests/Unit/
+# Run tests
+./vendor/bin/phpunit
 
-# Integration tests
-vendor/bin/phpunit tests/Integration/
-
-# Single test class
-vendor/bin/phpunit tests/Unit/BidIncrement/BidIncrementManagerTest.php
-
-# Single test method
-vendor/bin/phpunit --filter testCalculateBidIncrement
-
-# Coverage report
-vendor/bin/phpunit --coverage-html coverage/
+# Generate coverage report
+./vendor/bin/phpunit --coverage-html=coverage
 ```
 
----
+### Testing Strategy
 
-## Documentation
+The project uses **PHPUnit 9.6+** with mock objects for WordPress and WooCommerce. Tests are organized by functionality:
 
-- [CODE_ORGANIZATION.md](CODE_ORGANIZATION.md) - Architecture, modification guidelines, dependency injection patterns
-- [TEST_COVERAGE_PLAN.md](TEST_COVERAGE_PLAN.md) - Testing strategy, coverage targets, phase breakdown
-- [CONTRIBUTING.md](CONTRIBUTING.md) - Contribution workflow, code standards, PR checklist
-- [AGENTS.md](AGENTS.md) - Technical requirements, SOLID principles, quality standards
+- **Unit Tests**: Individual component behavior
+- **Integration Tests**: Component interactions
+- **Coverage Target**: 100% line coverage
 
----
+See [tests/](tests/) for test organization and [phpunit.xml](phpunit.xml) for configuration.
 
-## API Reference
+### Code Standards
 
-### New Extension Points
+- **PHP Standard**: PSR-4 autoloading, PSR-2 code style
+- **Documentation**: PHPDoc for all classes and methods with requirement mapping
+- **Design Patterns**: Singleton pattern for core components, Repository pattern for data access
 
-#### Starting Price Filter
+### Dependencies
+
+#### Runtime
+- WooCommerce 3.0+ (core dependency)
+
+#### Development
+- `phpunit/phpunit: ^9.6` - Testing framework
+- `yoast/phpunit-polyfills: ^2.0` - PHP version compatibility
+- `ksfraser/mock-wordpress: ^1.0` - WordPress mock objects
+- `ksfraser/mock-woocommerce: ^1.0` - WooCommerce mock objects
+
+## Extension Points
+
+### Hooks
+
+- `WcAuction_init`: Fired when plugin core initializes
+- `WcAuction_auction_before_set_bid`: Before bid acceptance
+- `WcAuction_user_can_make_bid`: Validate bid eligibility
+
+### Filters
+
+- `WcAuction_get_current_bid`: Modify current bid calculations
+- `WcAuction_settings_options`: Extend settings panels
+- `WcAuction_require_class`: Override class autoloading
+
+### Custom Premium Features
+
+The plugin supports premium extensions through class variant detection. Define a `*_Premium` class variant to extend functionality:
+
 ```php
-apply_filters('yith_wcact_starting_price', $price, $product_id)
+// Example: WcAuction_Auction_Admin_Premium extends YITH_Auction_Admin
+class WcAuction_Auction_Admin_Premium extends YITH_Auction_Admin {
+    // Premium functionality
+}
 ```
 
-#### Bid Increment Filter
-```php
-apply_filters('yith_wcact_bid_increment', $increment, $current_price, $product_id)
-```
+## Database Schema
 
-#### Reserve Price Check
-```php
-apply_filters('yith_wcact_reserve_price_met', $is_met, $current_highest_bid, $reserve_price)
-```
+### `wp_WcAuction_auction` - Bid Records
 
-### New Classes
+| Column | Type | Purpose |
+|--------|------|---------|
+| `id` | BIGINT | Primary key |
+| `user_id` | BIGINT | Bidding user |
+| `auction_id` | BIGINT | Product ID |
+| `bid` | DECIMAL | Bid amount |
+| `timestamp` | DATETIME | Bid submission time |
+| `status` | VARCHAR | Current status (pending, winner, outbid, etc.) |
 
-All new functionality accessible through `Ksfraser\Wordpress\Woocommerce\Auction\` namespace:
+### `wp_WcAuction_BidIncrement` - Increment Ranges
 
-```php
-use Ksfraser\Wordpress\Woocommerce\Auction\BidIncrement\BidIncrementManager;
-use Ksfraser\Wordpress\Woocommerce\Auction\ReservePrice\ReservePriceValidator;
-use Ksfraser\Wordpress\Woocommerce\Auction\StartingPrice\StartingPriceProvider;
-
-$manager = new BidIncrementManager($product_id);
-$next_bid = $manager->calculateNextValidBid($current_bid);
-```
-
----
-
-## Performance
-
-- **Lazy Loading**: UI components loaded on demand
-- **Query Optimization**: Prepared statements, proper indexing
-- **Caching**: Transient caching for bid calculations
-- **Batch Processing**: Bulk operations for post-auction tasks
-
----
-
-## Security
-
-- ✅ WordPress nonce verification on all forms
-- ✅ Prepared statements for all database queries
-- ✅ Input sanitization on all user data
-- ✅ XSS protection in all output escaping
-- ✅ CSRF tokens on admin actions
-- ✅ Capability checks for all admin operations
-
-See [CODE_ORGANIZATION.md](CODE_ORGANIZATION.md#security-requirements) for security standards.
-
----
+| Column | Type | Purpose |
+|--------|------|---------|
+| `id` | BIGINT | Primary key |
+| `product_id` | BIGINT | Auction product ID (0 for global) |
+| `from_price` | DECIMAL | Range start price |
+| `to_price` | DECIMAL | Range end price (NULL for open-ended) |
+| `increment` | DECIMAL | Required increment for this range |
 
 ## Contributing
 
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for:
-- Development setup
-- Coding standards
+See [CONTRIBUTING](CONTRIBUTING.md) for guidelines on:
+
+- Code style and standards
+- Test coverage requirements
 - Pull request process
-- Code review checklist
-
-### Quick PR Checklist
-- [ ] Tests added/updated (100% coverage required for new code)
-- [ ] All tests pass locally
-- [ ] Code follows PSR-2/PSR-4 standards
-- [ ] PHPDoc blocks complete with requirement ID
-- [ ] No modifications to original YITH method signatures (or documented with reason)
-- [ ] New code in `Ksfraser\Wordpress\Woocommerce\Auction\` namespace
-
----
-
-## Roadmap
-
-### v1.3.0 (In Development)
-- Starting Bid
-- Bid Increment Ranges
-- Reserve Price
-- 100% test coverage for extensions
-
-### v1.4.0 (Planned)
-- Entry Fees
-- Commission System
-- Post-Auction Automation
-- Advanced Notifications
-
-### v2.0.0 (Future)
-- Admin Dashboard & Analytics
-- Advanced Reporting
-- REST API
-- WooCommerce Blocks support
-
----
-
-## Troubleshooting
-
-### Plugin not showing auction products
-- Verify WooCommerce is installed and activated
-- Check that product type is set to "Auction"
-- Clear WordPress cache/transients
-
-### Auction not ending automatically
-- Verify WordPress cron is enabled: `define('DISABLE_WP_CRON', false);` in wp-config.php
-- Check logs in `wp-content/debug.log` (enable debugging in wp-config.php)
-
-### Test failures
-```bash
-# Regenerate test database
-rm composer.lock
-composer install
-
-# Run with verbose output
-vendor/bin/phpunit -v
-
-# Check PHP version (7.3+ required)
-php --version
-```
-
----
+- Issue reporting
 
 ## License
 
-This project maintains the original GPL 3.0 license from YITH Auctions for WooCommerce.
+GNU General Public License v3.0 or later
 
-- **Original Code**: GPL 3.0 by YITH
-- **Extensions**: GPL 3.0 by Kevin Fraser (ksfraser)
+See [LICENSE](LICENSE) for details.
 
-See LICENSE.txt for full terms.
+## Support & Documentation
 
----
+- **Technical Specifications**: See [spec/ directory](spec/)
+- **Implementation Plans**: See [Project Docs/](Project\ Docs/)
+- **Architecture Details**: See [docs/](docs/)
 
-## Credits
+## Changelog
 
-- **Original Plugin**: YITH Themes
-- **Fork & Extensions**: Kevin Fraser
-- **Mock Infrastructure**: ksfraser/mock-wordpress, ksfraser/mock-woocommerce
-- **Community**: WooCommerce & WordPress developer community
-
----
-
-## Support
-
-- 📖 [Documentation](CODE_ORGANIZATION.md)
-- 🐛 [Report Issues](https://github.com/ksfraser/woocommerce-auction/issues)
-- 💬 [Discussions](https://github.com/ksfraser/woocommerce-auction/discussions)
-- 🔧 [Contributing](CONTRIBUTING.md)
+See [CHANGELOG.md](CHANGELOG.md) for version history and release notes.

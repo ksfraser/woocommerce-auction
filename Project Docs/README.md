@@ -1,28 +1,20 @@
-# Project Docs
+# Project Documentation
 
-Index for `woocommerce-auction` (YITH Auctions for WooCommerce fork).
+BABOK-based project documentation for WooCommerce Auction (YITH fork refactor).
 
-## Status (2026-12-14)
+## Document Index (this branch)
 
-- Original YITH auction plugin code is present and unchanged by this pass.
-- Our additions so far are documentation/planning only (see git history).
-- No PHPUnit suite, no executable UAT automation, and no requirement traceability tags exist in code yet.
-- This means **100% requirements coverage by code** and **100% code coverage by unit tests** are **not met / not verifiable**.
+| Document | Status | Description |
+|----------|--------|-------------|
+| [Architecture.md](Architecture.md) | Current | As-is + target PSR-4 architecture |
+| [Business-Requirements.md](Business-Requirements.md) | Draft | Business goals/scope |
+| [Functional-Requirements.md](Functional-Requirements.md) | Draft | Functional behavior (current + planned) |
+| [Non-Functional-Requirements.md](Non-Functional-Requirements.md) | Draft | Quality/security/compatibility constraints |
+| [Use-Cases.md](Use-Cases.md) | Draft | Actor/use-case flows |
+| [RTM.md](RTM.md) | Draft | Requirements traceability matrix |
+| [Test-Plan.md](Test-Plan.md) | Draft | Test strategy and gaps |
+| [UAT-Checklist.md](UAT-Checklist.md) | Draft | Manual acceptance checklist |
 
-## Documents
-
-- `Business-Requirements.md` — business goals and scope.
-- `Functional-Requirements.md` — functional behavior (current + planned).
-- `Non-Functional-Requirements.md` — quality/security/compatibility constraints.
-- `Use-Cases.md` — actor/use-case flows.
-- `Architecture.md` — current structure and refactor target.
-- `Test-Plan.md` — test strategy and gaps.
-- `UAT-Checklist.md` — manual acceptance checklist.
-- `RTM.md` — requirements traceability matrix (seed).
-
-## Conventions
-
-- Follow `/AGENTS.md` and `AGENTS_ARCH.md` (symlinked from `/home/kevin/Documents`).
-- Keep project-specific/local notes in `AGENTS.local.md`.
-- New/changed code we add should be SRP/SOLID, DI-friendly, and covered by tests mapped in RTM.
-- Original YITH code should be left alone unless a minimal integration hook is required; prefer new `includes/ksfraser/` classes.
+## Notes
+- `origin/starting_bid` contains a much larger (mostly planned) doc set (auto-bidding/sealed/entry fees/commission etc.) that is not merged into this README index.
+- Follow `/AGENTS.md` and `AGENTS_ARCH.md`. Keep project-specific/local notes in `AGENTS.local.md`.
