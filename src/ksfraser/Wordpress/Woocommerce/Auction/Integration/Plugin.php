@@ -45,6 +45,14 @@ final class Plugin
             },
             static function () use ($pluginFile): void {
                 require_once dirname($pluginFile) . '/includes/legacy-bootstrap.php';
+
+                // Register PSR-4 admin integration after legacy bootstrap
+                if (class_exists(\ksfraser\Wordpress\Woocommerce\Auction\Integration\AdminCloneScreen::class)) {
+                    $cloneScreen = new \ksfraser\Wordpress\Woocommerce\Auction\Integration\AdminCloneScreen(
+                        new \ksfraser\Wordpress\Woocommerce\Auction\Service\ProductCloner()
+                    );
+                    $cloneScreen->register();
+                }
             }
         );
 
