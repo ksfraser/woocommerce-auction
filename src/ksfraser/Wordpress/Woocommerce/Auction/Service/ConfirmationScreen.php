@@ -43,15 +43,15 @@ final class ConfirmationScreen
         int $bidderUserId,
         float $bidAmount,
         int $bidQuantity,
-        int $totalItemsAvailable,
-        string $auctionStart,
-        string $auctionEnd
+        int $totalItemsAvailable = 0,
+        string $auctionStart = '',
+        string $auctionEnd = ''
     ): array {
         if ($bidQuantity <= 0) {
             throw new \InvalidArgumentException('Bid quantity must be positive');
         }
 
-        if ($bidQuantity > $totalItemsAvailable) {
+        if ($totalItemsAvailable > 0 && $bidQuantity > $totalItemsAvailable) {
             throw new \InvalidArgumentException(
                 sprintf('Bid quantity %d exceeds available items %d', $bidQuantity, $totalItemsAvailable)
             );

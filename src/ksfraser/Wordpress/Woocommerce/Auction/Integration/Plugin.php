@@ -53,6 +53,12 @@ final class Plugin
                     );
                     $cloneScreen->register();
                 }
+
+                // Register 2nd confirmation screen for multi-item bids
+                if (class_exists(\ksfraser\Wordpress\Woocommerce\Auction\Integration\ConfirmationScreenIntegration::class)) {
+                    $confirmationScreen = new \ksfraser\Wordpress\Woocommerce\Auction\Integration\ConfirmationScreenIntegration();
+                    $confirmationScreen->register();
+                }
             }
         );
 

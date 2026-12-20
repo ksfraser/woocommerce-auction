@@ -376,11 +376,32 @@ $wpdb = new wpdb();
 
 // Stub WordPress functions used by the plugin
 if ( ! function_exists( 'add_action' ) ) {
-    function add_action( $tag, $function_to_add, $priority = 10, $accepted_args = 1 ) {}
+    $wp_actions = [];
+    function add_action( $tag, $function_to_add, $priority = 10, $accepted_args = 1 ) {
+        global $wp_actions;
+        $wp_actions[] = ['tag' => $tag, 'callback' => $function_to_add, 'priority' => $priority, 'accepted_args' => $accepted_args];
+    }
+}
+
+if ( ! function_exists( 'did_action' ) ) {
+    function did_action( $tag ) {
+        global $wp_actions;
+        $count = 0;
+        foreach ($wp_actions as $action) {
+            if ($action['tag'] === $tag) {
+                $count++;
+            }
+        }
+        return $count;
+    }
 }
 
 if ( ! function_exists( 'add_filter' ) ) {
-    function add_filter( $tag, $function_to_add, $priority = 10, $accepted_args = 1 ) {}
+    $wp_filters = [];
+    function add_filter( $tag, $function_to_add, $priority = 10, $accepted_args = 1 ) {
+        global $wp_filters;
+        $wp_filters[] = ['tag' => $tag, 'callback' => $function_to_add, 'priority' => $priority, 'accepted_args' => $accepted_args];
+    }
 }
 
 if ( ! function_exists( 'apply_filters' ) ) {
@@ -414,6 +435,41 @@ if ( ! function_exists( 'absint' ) ) {
 if ( ! function_exists( 'sanitize_text_field' ) ) {
     function sanitize_text_field( $str ) {
         return htmlspecialchars( strip_tags( trim( $str ) ), ENT_QUOTES, 'UTF-8' );
+    }
+}
+
+if ( ! function_exists( 'check_ajax_referer' ) ) {
+    function check_ajax_referer( $action = -1, $query_var = false, $die = true ) {
+        return true;
+    }
+}
+
+if ( ! function_exists( 'wp_send_json_success' ) ) {
+    $wp_json_responses = [];
+    function wp_send_json_success( $data = null, $status_code = null ) {
+        global $wp_json_responses;
+        $wp_json_responses[] = ['success' => true, 'data' => $data, 'status' => $status_code];
+    }
+}
+
+if ( ! function_exists( 'wp_send_json_error' ) ) {
+    $wp_json_errors = [];
+    function wp_send_json_error( $data = null, $status_code = null ) {
+        global $wp_json_errors;
+        $wp_json_errors[] = ['success' => false, 'data' => $data, 'status' => $status_code];
+    }
+}
+
+if ( ! function_exists( 'wp_die' ) ) {
+    function wp_die( $message = '', $title = '', $args = [] ) {
+        // No-op in tests
+    }
+}
+
+if ( ! function_exists( 'get_current_user_id' ) ) {
+    function get_current_user_id() {
+        global $wp_current_user_id;
+        return isset($wp_current_user_id) ? (int) $wp_current_user_id : 0;
     }
 }
 
