@@ -7,6 +7,10 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
 /**
  * A single bid for a quantity of identical items in a multi-item auction.
  *
+ * One max bid per person (no split max bids); the max bid amount applies to
+ * every item the bidder wins. The auction assigns a placement order for
+ * tie-breaking at equal amounts.
+ *
  * @requirement FR-300
  * @requirement FR-301
  * @babok FR-300

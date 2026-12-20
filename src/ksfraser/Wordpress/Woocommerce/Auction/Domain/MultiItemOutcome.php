@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
 
 /**
- * Immutable outcome of a multi-item auction: which bidders win how many items.
+ * Immutable outcome of a multi-item auction: which bidders win how many items,
+ * and which specific item numbers each winner received.
  *
  * @requirement FR-300
  * @requirement FR-302

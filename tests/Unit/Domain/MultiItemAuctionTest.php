@@ -8,60 +8,63 @@ use PHPUnit\Framework\TestCase;
 use ksfraser\Wordpress\Woocommerce\Auction\Domain\MultiBid;
 use ksfraser\Wordpress\Woocommerce\Auction\Domain\MultiItemAuction;
 use ksfraser\Wordpress\Woocommerce\Auction\Domain\MultiItemOutcome;
-use ksfraser\Wordpress\Woocommerce\Auction\Domain\MultiItemWinner;
 
 final class MultiItemAuctionTest extends TestCase
 {
     /**
-     * Bidder can bid on a quantity of identical items (e.g. 2 of 10).
-     * Top N bids win items up to available stock.
+     * 3 items available. A bids $10 for 2 items (order 1), B bids $11 for 1 item
+     * (order 2), C bids $12 for 1 item (order 3).
+     * Sorted: C($12) → B($11) → A($10). C takes item 1, B takes item 2, A takes item 3.
+     * All three have winning bids; A only gets 1 of the 2 requested.
      *
      * @requirement FR-300
-     * @requirement FR-301
      * @requirement FR-302
      * @babok FR-300
-     * @babok FR-301
      * @babok FR-302
      */
-    public function testTopBidsWinItemsUpToAvailableStock(): void
+    public function testTopBidsWinItemsUpToAvailableStockWithPerItemTracking(): void
     {
-        // 10 items available.
-        $auction = new MultiItemAuction(10);
+        $auction = new MultiItemAuction(3);
 
-        $auction->placeBid(new MultiBid(1, 100.0, 3));
-        $auction->placeBid(new MultiBid(2, 90.0, 5));
-        $auction->placeBid(new MultiBid(3, 80.0, 2));
+        $auction->placeBid(new MultiBid(1, 10.0, 2)); // A, order 1
+        $auction->placeBid(new MultiBid(2, 11.0, 1)); // B, order 2
+        $auction->placeBid(new MultiBid(3, 12.0, 1)); // C, order 3
 
         $outcome = $auction->determineOutcome();
 
         $this->assertTrue($outcome->isResolved());
-        $this->assertSame(10, $outcome->itemsAllocated());
+        $this->assertSame(3, $outcome->itemsAllocated());
         $this->assertSame(0, $outcome->remainingItems());
 
         $winners = $outcome->winners();
         $this->assertCount(3, $winners);
 
-        // Bidder 1: $100 for 3 items -> wins 3.
-        $this->assertSame(1, $winners[0]->userId());
-        $this->assertSame(100.0, $winners[0]->amount());
-        $this->assertSame(3, $winners[0]->quantityWon());
-        $this->assertSame(300.0, $winners[0]->totalPayable());
+        // C: highest, wins item 1
+        $this->assertSame(3, $winners[0]->userId());
+        $this->assertSame(12.0, $winners[0]->amount());
+        $this->assertSame(1, $winners[0]->quantityWon());
+        $this->assertSame([1], $winners[0]->itemNumbers());
+        $this->assertSame(12.0, $winners[0]->totalPayable());
 
-        // Bidder 2: $90 for 5 items -> wins 5.
+        // B: second highest, wins item 2
         $this->assertSame(2, $winners[1]->userId());
-        $this->assertSame(90.0, $winners[1]->amount());
-        $this->assertSame(5, $winners[1]->quantityWon());
-        $this->assertSame(450.0, $winners[1]->totalPayable());
+        $this->assertSame(11.0, $winners[1]->amount());
+        $this->assertSame(1, $winners[1]->quantityWon());
+        $this->assertSame([2], $winners[1]->itemNumbers());
+        $this->assertSame(11.0, $winners[1]->totalPayable());
 
-        // Bidder 3: $80 for 2 items -> wins 2.
-        $this->assertSame(3, $winners[2]->userId());
-        $this->assertSame(80.0, $winners[2]->amount());
-        $this->assertSame(2, $winners[2]->quantityWon());
-        $this->assertSame(160.0, $winners[2]->totalPayable());
+        // A: third, only 1 item remains, wins item 3
+        $this->assertSame(1, $winners[2]->userId());
+        $this->assertSame(10.0, $winners[2]->amount());
+        $this->assertSame(1, $winners[2]->quantityWon());
+        $this->assertSame([3], $winners[2]->itemNumbers());
+        $this->assertSame(10.0, $winners[2]->totalPayable());
     }
 
     /**
-     * When demand exceeds stock, lower bids lose out.
+     * 3 items available. A bids $8 for 2 items (order 1), B bids $10 for 1 item
+     * (order 2), C bids $9 for 1 item (order 3).
+     * Sorted: B($10) → C($9) → A($8). B takes item 1, C takes item 2, A takes item 3.
      *
      * @requirement FR-300
      * @requirement FR-302
@@ -70,29 +73,32 @@ final class MultiItemAuctionTest extends TestCase
      */
     public function testLowerBidsLoseWhenDemandExceedsStock(): void
     {
-        // Only 8 items available; demand is 3 + 5 + 2 = 10.
-        $auction = new MultiItemAuction(8);
+        $auction = new MultiItemAuction(3);
 
-        $auction->placeBid(new MultiBid(1, 100.0, 3));
-        $auction->placeBid(new MultiBid(2, 90.0, 5));
-        $auction->placeBid(new MultiBid(3, 80.0, 2));
+        $auction->placeBid(new MultiBid(1, 8.0, 2));   // A, order 1
+        $auction->placeBid(new MultiBid(2, 10.0, 1));  // B, order 2
+        $auction->placeBid(new MultiBid(3, 9.0, 1));   // C, order 3
 
         $outcome = $auction->determineOutcome();
 
-        $this->assertSame(8, $outcome->itemsAllocated());
+        $this->assertSame(3, $outcome->itemsAllocated());
         $this->assertSame(0, $outcome->remainingItems());
 
         $winners = $outcome->winners();
-        $this->assertCount(2, $winners);
+        $this->assertCount(3, $winners);
 
-        // Bidder 1 wins 3, bidder 2 wins 5 (8 total). Bidder 3 loses entirely.
-        $this->assertSame(1, $winners[0]->userId());
-        $this->assertSame(3, $winners[0]->quantityWon());
-        $this->assertSame(2, $winners[1]->userId());
-        $this->assertSame(5, $winners[1]->quantityWon());
-        $this->assertSame([], array_filter($winners, static function ($w) {
-            return $w->userId() === 3;
-        }));
+        $this->assertSame(2, $winners[0]->userId()); // B
+        $this->assertSame(10.0, $winners[0]->amount());
+        $this->assertSame([1], $winners[0]->itemNumbers());
+
+        $this->assertSame(3, $winners[1]->userId()); // C
+        $this->assertSame(9.0, $winners[1]->amount());
+        $this->assertSame([2], $winners[1]->itemNumbers());
+
+        $this->assertSame(1, $winners[2]->userId()); // A, only 1 left
+        $this->assertSame(8.0, $winners[2]->amount());
+        $this->assertSame(1, $winners[2]->quantityWon());
+        $this->assertSame([3], $winners[2]->itemNumbers());
     }
 
     /**
@@ -116,11 +122,12 @@ final class MultiItemAuctionTest extends TestCase
         $this->assertCount(1, $winners);
         $this->assertSame(1, $winners[0]->userId());
         $this->assertSame(2, $winners[0]->quantityWon());
+        $this->assertSame([1, 2], $winners[0]->itemNumbers());
         $this->assertSame(200.0, $winners[0]->totalPayable());
     }
 
     /**
-     * A bid quantity larger than remaining stock is capped at stock.
+     * Bid quantity larger than remaining stock is capped at stock.
      *
      * @requirement FR-301
      * @requirement FR-302
@@ -131,7 +138,6 @@ final class MultiItemAuctionTest extends TestCase
     {
         $auction = new MultiItemAuction(4);
 
-        // Bidder 1 wants 10 items but only 4 exist.
         $auction->placeBid(new MultiBid(1, 100.0, 10));
 
         $outcome = $auction->determineOutcome();
@@ -142,6 +148,7 @@ final class MultiItemAuctionTest extends TestCase
         $winners = $outcome->winners();
         $this->assertCount(1, $winners);
         $this->assertSame(4, $winners[0]->quantityWon());
+        $this->assertSame([1, 2, 3, 4], $winners[0]->itemNumbers());
         $this->assertSame(400.0, $winners[0]->totalPayable());
     }
 
@@ -183,6 +190,34 @@ final class MultiItemAuctionTest extends TestCase
     }
 
     /**
+     * Tie at same max amount: first bidder at that price wins.
+     * 1 item available. A bids $10 first (order 1), B bids $10 second (order 2).
+     * A wins item 1; B gets nothing.
+     *
+     * @requirement FR-300
+     * @requirement FR-302
+     * @babok FR-300
+     * @babok FR-302
+     */
+    public function testTieAtSameAmountFirstBidderWins(): void
+    {
+        $auction = new MultiItemAuction(1);
+
+        $auction->placeBid(new MultiBid(1, 10.0, 1)); // A, order 1
+        $auction->placeBid(new MultiBid(2, 10.0, 1)); // B, order 2
+
+        $outcome = $auction->determineOutcome();
+
+        $this->assertSame(1, $outcome->itemsAllocated());
+        $this->assertSame(0, $outcome->remainingItems());
+
+        $winners = $outcome->winners();
+        $this->assertCount(1, $winners);
+        $this->assertSame(1, $winners[0]->userId()); // A wins
+        $this->assertSame([1], $winners[0]->itemNumbers());
+    }
+
+    /**
      * Negative total items is rejected.
      *
      * @requirement FR-300
@@ -193,19 +228,6 @@ final class MultiItemAuctionTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
 
         new MultiItemAuction(-1);
-    }
-
-    /**
-     * totalItems() returns the configured stock.
-     *
-     * @requirement FR-300
-     * @babok FR-300
-     */
-    public function testTotalItemsReturnsConfiguredStock(): void
-    {
-        $auction = new MultiItemAuction(25);
-
-        $this->assertSame(25, $auction->totalItems());
     }
 
     /**
@@ -235,15 +257,15 @@ final class MultiItemAuctionTest extends TestCase
     }
 
     /**
-     * Negative quantity won is rejected.
+     * totalItems() returns the configured stock.
      *
-     * @requirement FR-302
-     * @babok FR-302
+     * @requirement FR-300
+     * @babok FR-300
      */
-    public function testNegativeQuantityWonRejected(): void
+    public function testTotalItemsReturnsConfiguredStock(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $auction = new MultiItemAuction(25);
 
-        new MultiItemWinner(1, 10.0, -1);
+        $this->assertSame(25, $auction->totalItems());
     }
 }

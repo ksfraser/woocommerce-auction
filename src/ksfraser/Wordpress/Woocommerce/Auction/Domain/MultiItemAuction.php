@@ -5,9 +5,20 @@ declare(strict_types=1);
 namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
 
 /**
- * Multi-item auction: N identical items available, bidders bid on a quantity.
- * The highest bids win items up to available stock; the top X bids apply
- * against the X items. A bidder may bid on fewer items than the total.
+ * Multi-item auction: N identical items available, bidders bid a max amount
+ * for a quantity. The highest bids win items up to available stock; the top X
+ * bids apply against the X items. A bidder may bid on fewer items than the
+ * total. Each item is tracked individually for auditability.
+ *
+ * Allocation policy (matches specified examples):
+ *   1. Sort bids by max amount DESC, then placement order ASC (first bidder at
+ *      a given price wins ties).
+ *   2. Walk the sorted list; each bidder receives up to their requested
+ *      quantity, capped at remaining stock.
+ *   3. Item numbers are assigned sequentially (1, 2, 3, ...) so every winner's
+ *      specific items are known for audit.
+ *
+ * Every bidder pays their max bid amount × quantity won.
  *
  * @requirement FR-300
  * @requirement FR-301
@@ -25,8 +36,11 @@ final class MultiItemAuction
     /** @var int */
     private $totalItems;
 
-    /** @var array<int, MultiBid> */
+    /** @var array<int, array{bid: MultiBid, order: int}> */
     private $bids = [];
+
+    /** @var int */
+    private $nextOrder = 1;
 
     public function __construct(int $totalItems)
     {
@@ -40,7 +54,7 @@ final class MultiItemAuction
     public function placeBid(MultiBid $bid): void
     {
         if ($bid->quantity() > 0) {
-            $this->bids[] = $bid;
+            $this->bids[] = array('bid' => $bid, 'order' => $this->nextOrder++);
         }
     }
 
@@ -48,24 +62,39 @@ final class MultiItemAuction
     {
         $winners = [];
         $remaining = $this->totalItems;
+        $nextItem = 1;
 
-        // Highest bid amount wins first (uniform price per bidder's own amount).
+        // Sort by amount DESC, then order ASC (first bid at price wins ties).
         $sorted = $this->bids;
         usort(
             $sorted,
-            function (MultiBid $a, MultiBid $b) {
-                return $b->amount() <=> $a->amount();
+            function (array $a, array $b): int {
+                if ($a['bid']->amount() !== $b['bid']->amount()) {
+                    return $b['bid']->amount() <=> $a['bid']->amount();
+                }
+
+                return $a['order'] <=> $b['order'];
             }
         );
 
-        foreach ($sorted as $bid) {
+        foreach ($sorted as $entry) {
             if ($remaining <= 0) {
                 break;
             }
 
+            $bid = $entry['bid'];
             $quantityWon = min($bid->quantity(), $remaining);
             if ($quantityWon > 0) {
-                $winners[] = new MultiItemWinner($bid->userId(), $bid->amount(), $quantityWon);
+                $itemNumbers = range($nextItem, $nextItem + $quantityWon - 1);
+                $nextItem += $quantityWon;
+
+                $winners[] = new MultiItemWinner(
+                    $bid->userId(),
+                    $bid->amount(),
+                    $quantityWon,
+                    $itemNumbers
+                );
+
                 $remaining -= $quantityWon;
             }
         }
