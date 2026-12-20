@@ -6,7 +6,7 @@ Traceability is bidirectional: every requirement has code and at least one passi
 |---|---|---|---|---|---|---|---|
 | BR-001 | BR | Auction product type in WooCommerce | `init.php`, `includes/class.yith-wcact-auction.php`, `includes/class.yith-wcact-auction-product.php` | none | UAT UC-001 | — | Implemented, untested |
 | BR-002 | BR | Customers place bids | `includes/class.yith-wcact-auction-ajax.php`, `includes/class.yith-wcact-auction-bids.php` | none | UAT UC-003 | — | Implemented, untested |
-| BR-003 | BR | Show auction state | `includes/class.yith-wcact-auction-frontend.php`, `templates/frontend/*`, `src/.../Auction/Domain/AuctionLifecycle.php` | `tests/Unit/Domain/AuctionLifecycleTest.php` | UAT UC-002 | BR-003 | Implemented, tested (domain core) |
+| BR-003 | BR | Show auction state | `includes/class.yith-wcact-auction-frontend.php`, `templates/frontend/*`, `src/.../Auction/Domain/{AuctionLifecycle,CurrentBidProvider,BidReader}.php` | `tests/Unit/Domain/{AuctionLifecycle,CurrentBidProvider}Test.php` | UAT UC-002 | BR-003 | Implemented, tested (domain core) |
 | BR-004 | BR | Winner can pay | `includes/class.yith-wcact-auction-finish-auction.php` | none | UAT UC-005 | — | Implemented, untested |
 | BR-005 | BR | Admin bid/auction visibility | `includes/class.yith-wcact-auction-admin.php`, `includes/class.yith-wcact-auction-my-auctions.php` | none | UAT UC-006 | — | Implemented, untested |
 | BR-006 | BR | Starting/increment/reserve controls | `src/.../Auction/Domain/{StartingPriceProvider,BidIncrementCalculator,ReservePriceValidator}.php` | `tests/Unit/Domain/{StartingPriceProvider,BidIncrementCalculator,ReservePriceValidator}Test.php` | UAT UC-100 | FR-100..102 | Implemented, tested |
@@ -16,7 +16,7 @@ Traceability is bidirectional: every requirement has code and at least one passi
 | FR-002 | FR | Admin auction fields | `includes/class.yith-wcact-auction-admin.php` | none | UC-001 | — | Implemented, untested |
 | FR-003 | FR | AJAX bid placement/validation | `includes/class.yith-wcact-auction-ajax.php` | `tests/Unit/Domain/BidValidatorTest.php` (validation core) | UC-003 | FR-003 | Implemented, partially tested |
 | FR-004 | FR | Bid DB persistence | `includes/class.yith-wcact-auction-db.php`, `includes/class.yith-wcact-auction-bids.php` | none | UC-003 | — | Implemented, untested |
-| FR-005 | FR | Frontend display/countdown | `includes/class.yith-wcact-auction-frontend.php`, `templates/frontend/*`, `src/.../Auction/Domain/AuctionLifecycle.php` | `tests/Unit/Domain/AuctionLifecycleTest.php` | UC-002 | FR-005 | Implemented, tested (domain core) |
+| FR-005 | FR | Frontend display/countdown | `includes/class.yith-wcact-auction-frontend.php`, `templates/frontend/*`, `src/.../Auction/Domain/{AuctionLifecycle,CurrentBidProvider,BidReader}.php` | `tests/Unit/Domain/{AuctionLifecycle,CurrentBidProvider}Test.php` | UC-002 | FR-005 | Implemented, tested (domain core) |
 | FR-006 | FR | My auctions/bid history | `includes/class.yith-wcact-auction-my-auctions.php` | none | UC-006 | — | Implemented, untested |
 | FR-007 | FR | Finish/winner payment flow | `includes/class.yith-wcact-auction-finish-auction.php` | none | UC-005 | — | Implemented, untested |
 | FR-100 | FR | Starting price provider | `src/.../Auction/Domain/StartingPriceProvider.php` | `tests/Unit/Domain/StartingPriceProviderTest.php` | UC-100 | FR-100 | Implemented, tested |
