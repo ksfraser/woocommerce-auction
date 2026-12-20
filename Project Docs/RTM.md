@@ -27,11 +27,15 @@ Traceability is bidirectional: every requirement has code and at least one passi
 | FR-105 | FR | Post-auction automation/notifications | `src/.../Auction/Domain/{AuctionOutcome,AuctionOutcomeDeterminer}.php` | `tests/Unit/Domain/AuctionOutcomeDeterminerTest.php` | UC-101 | FR-105 | Implemented, tested |
 | FR-200 | FR | Dutch auction (reverse; lowest bid wins) | `src/.../Auction/Domain/DutchAuctionOutcomeDeterminer.php` | `tests/Unit/Domain/DutchAuctionOutcomeDeterminerTest.php` | UC-100 | FR-200 | Implemented, tested |
 | FR-201 | FR | Buy-Now = link to product cloned to make auction item | `src/.../Auction/Domain/{BuyNowLink,BuyNowLinkProvider}.php` | `tests/Unit/Domain/BuyNowLinkProviderTest.php` | UC-100 | FR-201 | Implemented, tested |
+| FR-300 | FR | Multi-item auction (clone product with variations, bid on X identical items) | `src/.../Auction/Domain/{MultiItemAuction,MultiBid,MultiItemOutcome,MultiItemWinner}.php` | `tests/Unit/Domain/MultiItemAuctionTest.php` | UC-100 | FR-300 | Implemented, tested |
+| FR-301 | FR | Bid on quantity of items (bid N of M; zero/negative rejected) | `src/.../Auction/Domain/{MultiItemAuction,MultiBid}.php` | `tests/Unit/Domain/MultiItemAuctionTest.php` | UC-100 | FR-301 | Implemented, tested |
+| FR-302 | FR | Multi-winner: top X bids apply against X items; lower bids lose when demand exceeds stock | `src/.../Auction/Domain/{MultiItemAuction,MultiItemOutcome,MultiItemWinner}.php` | `tests/Unit/Domain/MultiItemAuctionTest.php` | UC-100 | FR-302 | Implemented, tested |
+| FR-304 | FR | Inventory hold: regular stock held before activation; clearance items no hold | `src/.../Auction/Domain/{StockType,InventoryHoldPolicy,InventoryHoldDecision,DefaultInventoryHoldPolicy}.php` | `tests/Unit/Domain/InventoryHoldPolicyTest.php` | UC-100 | FR-304 | Implemented, tested |
 
 ## Coverage summary
-- Requirements with code: 22
-- Requirements with automated tests: 18 (FR-100..105, FR-200, FR-201, BR-003, FR-005, BR-002, FR-004 + FR-003 validation core)
+- Requirements with code: 25
+- Requirements with automated tests: 22 (FR-100..105, FR-200, FR-201, FR-300..304, BR-003, FR-005, BR-002, FR-004 + FR-003 validation core)
 - Requirements planned only: 0
-- **Overall automated coverage: 82% of requirements (18/22) with passing tests**
+- **Overall automated coverage: 88% of requirements (22/25) with passing tests**
 - New `src/ksfraser/.../Auction/Domain/` code: 100% line & method coverage
 - Legacy YITH `includes/` code: 0% automated test coverage (tagged above; tests pending)
