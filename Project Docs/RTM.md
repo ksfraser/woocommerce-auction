@@ -20,7 +20,7 @@ Traceability is bidirectional: every requirement has code and at least one passi
 | FR-006 | FR | My auctions/bid history | `includes/class.yith-wcact-auction-my-auctions.php` | none | UC-006 | — | Implemented, untested |
 | FR-007 | FR | Finish/winner payment flow | `includes/class.yith-wcact-auction-finish-auction.php` | none | UC-005 | — | Implemented, untested |
 | FR-100 | FR | Starting price provider | `src/.../Auction/Domain/StartingPriceProvider.php` | `tests/Unit/Domain/StartingPriceProviderTest.php` | UC-100 | FR-100 | Implemented, tested |
-| FR-101 | FR | Bid increment rules | `src/.../Auction/Domain/BidIncrementCalculator.php` | `tests/Unit/Domain/BidIncrementCalculatorTest.php` | UC-100 | FR-101 | Implemented, tested |
+| FR-101 | FR | Bid increment rules | `src/.../Auction/Domain/{BidIncrementRule,FixedBidIncrementRule,PercentageBidIncrementRule,MultipleBidIncrementRule,BidIncrementCalculator}.php` | `tests/Unit/Domain/BidIncrementRuleTest.php`, `tests/Unit/Domain/BidIncrementCalculatorTest.php`, `tests/Unit/Domain/BidValidatorTest.php` | UC-100 | FR-101 | Implemented, tested |
 | FR-102 | FR | Reserve price enforcement | `src/.../Auction/Domain/ReservePriceValidator.php` | `tests/Unit/Domain/ReservePriceValidatorTest.php` | UC-100 | FR-102 | Implemented, tested |
 | FR-103 | FR | Entry fees | `src/.../Auction/Domain/EntryFeeCalculator.php` | `tests/Unit/Domain/EntryFeeCalculatorTest.php` | UC-101 | FR-103 | Implemented, tested |
 | FR-104 | FR | Commission | `src/.../Auction/Domain/Commission/{CommissionModel,PercentageCommission,FlatFeeCommission,HybridCommission,CommissionCalculator}.php` | `tests/Unit/Domain/CommissionCalculatorTest.php` | UC-101 | FR-104 | Implemented, tested |

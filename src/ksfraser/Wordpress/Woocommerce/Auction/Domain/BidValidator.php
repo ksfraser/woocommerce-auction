@@ -4,10 +4,35 @@ declare(strict_types=1);
 
 namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
 
+/**
+ * Validates bids against current price and optional increment rules.
+ *
+ * @requirement FR-003
+ * @requirement FR-101
+ * @babok FR-003
+ * @babok FR-101
+ */
 final class BidValidator
 {
+    /** @var BidIncrementRule|null */
+    private $rule;
+
+    public function __construct(?BidIncrementRule $rule = null)
+    {
+        $this->rule = $rule;
+    }
+
     public function isValid(float $bid, float $currentBid): bool
     {
-        return $bid > $currentBid;
+        if ($bid <= $currentBid) {
+            return false;
+        }
+
+        if ($this->rule !== null && !$this->rule->isValidNextBid($currentBid, $bid)) {
+            return false;
+        }
+
+        return true;
     }
 }
+
