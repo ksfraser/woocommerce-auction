@@ -59,6 +59,12 @@ final class Plugin
                     $confirmationScreen = new \ksfraser\Wordpress\Woocommerce\Auction\Integration\ConfirmationScreenIntegration();
                     $confirmationScreen->register();
                 }
+
+                // Register auction dependencies (dependency checks + AJAX hooks)
+                if (class_exists(\ksfraser\Wordpress\Woocommerce\Auction\Integration\AuctionDependencies::class)) {
+                    $auctionDeps = new \ksfraser\Wordpress\Woocommerce\Auction\Integration\AuctionDependencies();
+                    $auctionDeps->register();
+                }
             }
         );
 
@@ -79,6 +85,11 @@ final class Plugin
         }
 
         ($this->loadLegacy)();
+
+        // Register PSR-4 JS assets after legacy bootstrap
+        if (class_exists(\ksfraser\Wordpress\Woocommerce\Auction\Integration\Plugin\JsBootstrap::class)) {
+            (new \ksfraser\Wordpress\Woocommerce\Auction\Integration\Plugin\JsBootstrap())->register();
+        }
     }
 
     public function renderMissingDependenciesNotice(): void
