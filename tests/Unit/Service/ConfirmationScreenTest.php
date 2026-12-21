@@ -47,12 +47,12 @@ final class ConfirmationScreenTest extends TestCase
     }
 
     /**
-     * Single item bid does not require confirmation (quantity = 1).
+     * Single item bid also requires confirmation (commitment to pay up to max bid).
      *
      * @requirement FR-301
      * @babok FR-301
      */
-    public function testSingleItemBidNoConfirmationNeeded(): void
+    public function testSingleItemBidRequiresConfirmation(): void
     {
         $result = $this->screen->generateConfirmation(
             auctionId: 42,
@@ -64,8 +64,13 @@ final class ConfirmationScreenTest extends TestCase
             auctionEnd: '2026-06-08 10:00:00'
         );
 
-        $this->assertSame('direct', $result['status']);
-        $this->assertNull($result['confirmation_message']);
+        $this->assertSame('pending_confirmation', $result['status']);
+        $this->assertSame(42, $result['auction_id']);
+        $this->assertSame(7, $result['bidder_user_id']);
+        $this->assertSame(100.0, $result['bid_amount']);
+        $this->assertSame(1, $result['bid_quantity']);
+        $this->assertSame(100.0, $result['total_payable']);
+        $this->assertStringContainsString('bidding $100.00 on this item', $result['confirmation_message']);
     }
 
     /**

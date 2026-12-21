@@ -57,19 +57,7 @@ final class ConfirmationScreenIntegration
             throw new \InvalidArgumentException('Bid amount cannot be negative');
         }
 
-        // Single-item bid passes through without confirmation
-        if ($bidQuantity === 1) {
-            return [
-                'status' => 'direct',
-                'auction_id' => $productId,
-                'bidder_user_id' => $userId,
-                'bid_amount' => $bidAmount,
-                'bid_quantity' => $bidQuantity,
-                'confirmation_token' => null,
-            ];
-        }
-
-        // Multi-item bid requires confirmation
+        // All bids require confirmation before placement
         $confirmation = $this->confirmationScreen->generateConfirmation(
             auctionId: $productId,
             bidderUserId: $userId,
@@ -123,6 +111,82 @@ final class ConfirmationScreenIntegration
         $this->pendingConfirmations[$confirmationToken] = $confirmation;
 
         return $confirmation;
+    }
+
+    /**
+     * Update a bidder's max bid on a pending confirmation.
+     *
+     * Users can increase or decrease their max bid. If decreasing, the new
+     * max bid must not fall below the auction's starting price (so they can't
+     * retroactively nullify their committed bid).
+     *
+     * @param string $confirmationToken Token from generateConfirmation()
+     * @param int    $bidderUserId      Must match the bidder who created the confirmation
+     * @param float  $newMaxBid         New max bid amount
+     * @param float  $startingPrice     Auction starting price (enforcement floor for decreases)
+     * @return array Updated confirmation record
+     * @throws \LogicException if token invalid, user ID mismatch, or already confirmed
+     * @throws \InvalidArgumentException if new max bid is negative or below starting price
+     *
+     * @requirement FR-301
+     */
+    public function updateMaxBid(string $confirmationToken, int $bidderUserId, float $newMaxBid, float $startingPrice = 0.0): array
+    {
+        if (!isset($this->pendingConfirmations[$confirmationToken])) {
+            throw new \LogicException('Invalid confirmation token.');
+        }
+
+        $confirmation = $this->pendingConfirmations[$confirmationToken];
+
+        if ($confirmation['bidder_user_id'] !== $bidderUserId) {
+            throw new \LogicException('Confirmation token does not match bidder user ID.');
+        }
+
+        if ($confirmation['status'] !== 'pending_confirmation') {
+            throw new \LogicException('Confirmation has already been used.');
+        }
+
+        if ($newMaxBid <= 0) {
+            throw new \InvalidArgumentException('Max bid must be positive');
+        }
+
+        // If decreasing, enforce floor at starting price so they can't
+        // retroactively nullify their committed bid below the floor.
+        if ($newMaxBid < $confirmation['bid_amount'] && $newMaxBid < $startingPrice) {
+            throw new \InvalidArgumentException(
+                sprintf(
+                    'Decreased max bid $%.2f cannot fall below starting price $%.2f',
+                    $newMaxBid,
+                    $startingPrice
+                )
+            );
+        }
+
+        $oldAmount = $confirmation['bid_amount'];
+        $confirmation['bid_amount'] = $newMaxBid;
+        $confirmation['total_payable'] = $newMaxBid * $confirmation['bid_quantity'];
+        $confirmation['confirmation_message'] = sprintf(
+            $confirmation['bid_quantity'] > 1
+                ? 'You are bidding on %d item(s) at up to $%.2f each. If you win, you will pay up to $%.2f total for all %d item(s).'
+                : 'You are bidding $%.2f on this item. If you win, you will pay up to $%.2f.',
+            $confirmation['bid_quantity'],
+            $newMaxBid,
+            $confirmation['total_payable'],
+            $confirmation['bid_quantity']
+        );
+        $this->pendingConfirmations[$confirmationToken] = $confirmation;
+
+        return [
+            'status' => $confirmation['status'],
+            'confirmation_token' => $confirmationToken,
+            'auction_id' => $confirmation['auction_id'],
+            'bidder_user_id' => $confirmation['bidder_user_id'],
+            'old_max_bid' => $oldAmount,
+            'new_max_bid' => $newMaxBid,
+            'bid_quantity' => $confirmation['bid_quantity'],
+            'total_payable' => $confirmation['total_payable'],
+            'confirmation_message' => $confirmation['confirmation_message'],
+        ];
     }
 
     /**

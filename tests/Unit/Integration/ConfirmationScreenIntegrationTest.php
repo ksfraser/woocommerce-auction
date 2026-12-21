@@ -42,12 +42,12 @@ final class ConfirmationScreenIntegrationTest extends TestCase
     }
 
     /**
-     * Single-item bid passes through without confirmation.
+     * Single-item bid also requires confirmation (no more direct pass-through).
      *
      * @requirement FR-301
      * @babok FR-301
      */
-    public function testSingleItemBidPassesThrough(): void
+    public function testSingleItemBidRequiresConfirmation(): void
     {
         $result = $this->integration->processBid([
             'bid' => 100.0,
@@ -55,8 +55,14 @@ final class ConfirmationScreenIntegrationTest extends TestCase
             'quantity' => 1,
         ], 7);
 
-        $this->assertSame('direct', $result['status']);
-        $this->assertNull($result['confirmation_token']);
+        $this->assertSame('pending_confirmation', $result['status']);
+        $this->assertArrayHasKey('confirmation_token', $result);
+        $this->assertSame(42, $result['auction_id']);
+        $this->assertSame(7, $result['bidder_user_id']);
+        $this->assertSame(100.0, $result['bid_amount']);
+        $this->assertSame(1, $result['bid_quantity']);
+        $this->assertSame(100.0, $result['total_payable']);
+        $this->assertStringContainsString('bidding $100.00 on this item', $result['confirmation_message']);
     }
 
     /**
@@ -172,6 +178,167 @@ final class ConfirmationScreenIntegrationTest extends TestCase
             'product' => 42,
             'quantity' => 1,
         ], 7);
+    }
+
+    /**
+     * Bidder can increase their max bid on a pending confirmation.
+     *
+     * @requirement FR-301
+     * @babok FR-301
+     */
+    public function testUpdateMaxBidCanIncrease(): void
+    {
+        $confirmation = $this->integration->processBid([
+            'bid' => 100.0,
+            'product' => 42,
+            'quantity' => 2,
+        ], 7);
+
+        $updated = $this->integration->updateMaxBid(
+            $confirmation['confirmation_token'],
+            7,
+            150.0,
+            5.0 // starting price
+        );
+
+        $this->assertSame('pending_confirmation', $updated['status']);
+        $this->assertSame(100.0, $updated['old_max_bid']);
+        $this->assertSame(150.0, $updated['new_max_bid']);
+        $this->assertSame(2, $updated['bid_quantity']);
+        $this->assertSame(300.0, $updated['total_payable']); // 150 * 2
+    }
+
+    /**
+     * Bidder can decrease their max bid but not below starting price.
+     *
+     * @requirement FR-301
+     * @babok FR-301
+     */
+    public function testUpdateMaxBidCanDecreaseAboveStartingPrice(): void
+    {
+        $confirmation = $this->integration->processBid([
+            'bid' => 100.0,
+            'product' => 42,
+            'quantity' => 2,
+        ], 7);
+
+        $updated = $this->integration->updateMaxBid(
+            $confirmation['confirmation_token'],
+            7,
+            60.0,
+            5.0 // starting price
+        );
+
+        $this->assertSame('pending_confirmation', $updated['status']);
+        $this->assertSame(100.0, $updated['old_max_bid']);
+        $this->assertSame(60.0, $updated['new_max_bid']);
+        $this->assertSame(120.0, $updated['total_payable']); // 60 * 2
+    }
+
+    /**
+     * Bidder cannot decrease max bid below starting price.
+     *
+     * @requirement FR-301
+     * @babok FR-301
+     */
+    public function testUpdateMaxBidCannotDecreaseBelowStartingPrice(): void
+    {
+        $confirmation = $this->integration->processBid([
+            'bid' => 100.0,
+            'product' => 42,
+            'quantity' => 2,
+        ], 7);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->integration->updateMaxBid(
+            $confirmation['confirmation_token'],
+            7,
+            3.0, // below starting price of 5.0
+            5.0 // starting price
+        );
+    }
+
+    /**
+     * Cannot update max bid with wrong user ID.
+     *
+     * @requirement FR-301
+     * @babok FR-301
+     */
+    public function testUpdateMaxBidWrongUserRejected(): void
+    {
+        $confirmation = $this->integration->processBid([
+            'bid' => 100.0,
+            'product' => 42,
+            'quantity' => 2,
+        ], 7);
+
+        $this->expectException(\LogicException::class);
+        $this->integration->updateMaxBid(
+            $confirmation['confirmation_token'],
+            99,
+            150.0,
+            5.0
+        );
+    }
+
+    /**
+     * Cannot update max bid with invalid token.
+     *
+     * @requirement FR-301
+     * @babok FR-301
+     */
+    public function testUpdateMaxBidInvalidTokenRejected(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->integration->updateMaxBid('invalid-token', 7, 150.0, 5.0);
+    }
+
+    /**
+     * Cannot update max bid on already-confirmed confirmation.
+     *
+     * @requirement FR-301
+     * @babok FR-301
+     */
+    public function testUpdateMaxBidOnConfirmedRejected(): void
+    {
+        $confirmation = $this->integration->processBid([
+            'bid' => 100.0,
+            'product' => 42,
+            'quantity' => 2,
+        ], 7);
+
+        $this->integration->confirmBid($confirmation['confirmation_token'], 7);
+
+        $this->expectException(\LogicException::class);
+        $this->integration->updateMaxBid(
+            $confirmation['confirmation_token'],
+            7,
+            150.0,
+            5.0
+        );
+    }
+
+    /**
+     * Zero new max bid is rejected.
+     *
+     * @requirement FR-301
+     * @babok FR-301
+     */
+    public function testUpdateMaxBidZeroRejected(): void
+    {
+        $confirmation = $this->integration->processBid([
+            'bid' => 100.0,
+            'product' => 42,
+            'quantity' => 2,
+        ], 7);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->integration->updateMaxBid(
+            $confirmation['confirmation_token'],
+            7,
+            0.0,
+            5.0
+        );
     }
 
     /**
