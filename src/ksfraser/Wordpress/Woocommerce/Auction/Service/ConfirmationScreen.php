@@ -64,7 +64,7 @@ final class ConfirmationScreen
         $status = $isMultiItem ? 'pending_confirmation' : 'direct';
         $confirmationMessage = $isMultiItem
             ? sprintf(
-                'You are bidding on %d item(s) at $%.2f each. If you win, you will pay $%.2f total for all %d item(s).',
+                'You are bidding on %d item(s) at up to $%.2f each. If you win, you will pay up to $%.2f total for all %d item(s).',
                 $bidQuantity,
                 $bidAmount,
                 $totalPayable,
