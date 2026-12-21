@@ -151,7 +151,9 @@ final class ConfirmationScreenIntegration
         }
 
         // If decreasing, enforce floor at starting price so they can't
-        // retroactively nullify their committed bid below the floor.
+        // retroactively nullify their committed bid below the auction minimum.
+        // Users can decrease freely down to starting price; below that would
+        // remove their bid from the auction entirely.
         if ($newMaxBid < $confirmation['bid_amount'] && $newMaxBid < $startingPrice) {
             throw new \InvalidArgumentException(
                 sprintf(
