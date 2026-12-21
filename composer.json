@@ -8,7 +8,9 @@
     "ksfraser/wordpress": "dev-main as 0.1.0",
     "ksfraser/woocommerce": "dev-main",
     "defuse/php-encryption": "^2.4",
-    "ksfraser/html": "^1.0"
+    "ksfraser/html": "^1.0",
+    "tecnickcom/tcpdf": "^6.11",
+    "endroid/qr-code": "^4.3"
   },
   "require-dev": {
     "phpunit/phpunit": "^9.6",

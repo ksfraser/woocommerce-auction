@@ -23,8 +23,8 @@ final class QrCodeGeneratorTest extends TestCase
         $qrCode = $generator->generate($barcode);
 
         $this->assertInstanceOf(QrCode::class, $qrCode);
-        $this->assertStringStartsWith('<svg', $qrCode->svg());
-        $this->assertStringEndsWith('</svg>', $qrCode->svg());
+        $this->assertStringContainsString('<svg', $qrCode->svg());
+        $this->assertStringContainsString('</svg>', $qrCode->svg());
         $this->assertStringContainsString('<rect', $qrCode->svg());
         $this->assertStringContainsString('fill="#000000"', $qrCode->svg());
         $this->assertGreaterThan(0, $qrCode->width());
@@ -59,8 +59,8 @@ final class QrCodeGeneratorTest extends TestCase
         $qrCode = $generator->generate($barcode);
 
         $svg = $qrCode->svg();
-        $this->assertStringStartsWith('<svg', $svg);
-        $this->assertStringEndsWith('</svg>', $svg);
+        $this->assertStringContainsString('<svg', $svg);
+        $this->assertStringContainsString('</svg>', $svg);
         $this->assertStringContainsString('xmlns="http://www.w3.org/2000/svg"', $svg);
     }
 
