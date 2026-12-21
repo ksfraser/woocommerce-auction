@@ -36,11 +36,13 @@ Traceability is bidirectional: every requirement has code and at least one passi
 | FR-401 | FR | Ticket domain model (check-in, cancel, accept terms with state transitions) | `src/.../Auction/Domain/Event/{Ticket,TicketBarcode,TicketStatus}.php` | `tests/Unit/Domain/TicketTest.php` | UC-100 | FR-401 | Implemented, tested |
 | FR-402 | FR | QR code barcode generation for e-tickets | `src/.../Auction/Service/Barcode/{QrCodeGenerator,QrCode}.php` | `tests/Unit/Service/QrCodeGeneratorTest.php` | UC-100 | FR-402 | Implemented, tested |
 | FR-403 | FR | PDF e-ticket generation (QR code, product details, terms & conditions) | `src/.../Auction/Service/Pdf/{PdfGenerator,SimplePdfGenerator,EticketPdf}.php` | `tests/Unit/Service/PdfGeneratorTest.php` | UC-100 | FR-403 | Implemented, tested |
+| FR-404 | FR | Ticket check-in with door-open guardrail (scan QR code, check-in only after event start) | `src/.../Auction/Domain/Event/{TicketCheckInResult}.php`, `src/.../Auction/Service/Event/TicketCheckInService.php` | `tests/Unit/Service/TicketCheckInServiceTest.php` | UC-100 | FR-404 | Implemented, tested |
+| FR-405 | FR | Calendar invite (iCalendar .ics generation) + check-in URL for barcode scanner | `src/.../Auction/Service/Calendar/CalendarInviteGenerator.php` | `tests/Unit/Service/CalendarInviteGeneratorTest.php` | UC-100 | FR-405 | Implemented, tested |
 
 ## Coverage summary
-- Requirements with code: 30
-- Requirements with automated tests: 27 (FR-100..105, FR-200, FR-201, FR-300..305, FR-400..403, BR-003, FR-005, BR-002, FR-004 + FR-003 validation core)
+- Requirements with code: 32
+- Requirements with automated tests: 29 (FR-100..105, FR-200, FR-201, FR-300..305, FR-400..405, BR-003, FR-005, BR-002, FR-004 + FR-003 validation core)
 - Requirements planned only: 0
-- **Overall automated coverage: 90% of requirements (27/30) with passing tests**
+- **Overall automated coverage: 94% of requirements (29/32) with passing tests**
 - New `src/ksfraser/.../Auction/` code: 100% line & method coverage on domain + service layers
 - Legacy YITH `includes/` code: 0% automated test coverage (tagged above; tests pending)
