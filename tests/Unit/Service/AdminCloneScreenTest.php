@@ -12,7 +12,7 @@ use ksfraser\Wordpress\Woocommerce\Auction\Integration\AdminCloneScreen;
  * Test suite for admin clone screen integration.
  *
  * @package Tests\Unit\Service
- * @requirement FR-305
+ * @requirement FR-409
  * @covers \ksfraser\Wordpress\Woocommerce\Auction\Integration\AdminCloneScreen
  * @group unit
  * @group service
@@ -53,7 +53,7 @@ class AdminCloneScreenTest extends TestCase
      * Test constructor stores cloner.
      *
      * @test
-     * @requirement FR-305
+     * @requirement FR-409
      */
     public function test_constructor_stores_cloner(): void
     {
@@ -64,7 +64,7 @@ class AdminCloneScreenTest extends TestCase
      * Test register method executes without error.
      *
      * @test
-     * @requirement FR-305
+     * @requirement FR-409
      */
     public function test_register_executes(): void
     {
@@ -80,7 +80,7 @@ class AdminCloneScreenTest extends TestCase
      * Test handleFormSubmit returns early when no submit button.
      *
      * @test
-     * @requirement FR-305
+     * @requirement FR-409
      */
     public function test_handle_form_submit_no_submit_button(): void
     {
@@ -98,7 +98,7 @@ class AdminCloneScreenTest extends TestCase
      * Test renderScreen method executes.
      *
      * @test
-     * @requirement FR-305
+     * @requirement FR-409
      */
     public function test_render_screen_executes(): void
     {
@@ -121,7 +121,7 @@ class AdminCloneScreenTest extends TestCase
      * Test that cloner is ProductCloner type.
      *
      * @test
-     * @requirement FR-305
+     * @requirement FR-409
      */
     public function test_cloner_is_product_cloner(): void
     {

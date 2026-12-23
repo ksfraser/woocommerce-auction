@@ -22,7 +22,7 @@ trait LoggerTrait
     /**
      * @var array Allowed log levels with numeric severity
      */
-    private const LOG_LEVELS = [
+    private static $logLevels = [
         'ERROR'   => 1,
         'WARNING' => 2,
         'INFO'    => 3,
@@ -40,9 +40,9 @@ trait LoggerTrait
     public function setLogLevel(string $level): void
     {
         $level = strtoupper($level);
-        if (!isset(self::LOG_LEVELS[$level])) {
+        if (!isset(self::$logLevels[$level])) {
             throw new \InvalidArgumentException(
-                "Invalid log level: {$level}. Allowed: " . implode(', ', array_keys(self::LOG_LEVELS))
+                "Invalid log level: {$level}. Allowed: " . implode(', ', array_keys(self::$logLevels))
             );
         }
         $this->logLevel = $level;
@@ -114,7 +114,7 @@ trait LoggerTrait
     private function log(string $level, string $message, array $context = []): void
     {
         // Check if this level should be logged
-        if (self::LOG_LEVELS[$level] > self::LOG_LEVELS[$this->logLevel]) {
+        if (self::$logLevels[$level] > self::$logLevels[$this->logLevel]) {
             return;
         }
 

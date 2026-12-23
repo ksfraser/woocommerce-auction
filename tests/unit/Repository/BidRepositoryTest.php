@@ -73,8 +73,10 @@ class BidRepositoryTest extends TestCase
                     'auction_id' => 123,
                     'bid'        => '100.00',
                     'date'       => '2026-03-23 10:00:00',
+                    'quantity'   => 1,
+                    'max_bid'    => '',
                 ],
-                ['%d', '%d', '%s', '%s']
+                ['%d', '%d', '%s', '%s', '%d', '%s']
             )
             ->once()
             ->andReturn(1);

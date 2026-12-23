@@ -50,7 +50,7 @@ final class BidRepository
      * @requirement FR-004
      * @babok FR-004
      */
-    public function add_bid(int $userId, int $auctionId, string $bid, string $date): bool
+    public function add_bid(int $userId, int $auctionId, string $bid, string $date, int $quantity = 1, string $maxBid = ''): bool
     {
         $inserted = $this->wpdb->insert(
             $this->table,
@@ -59,8 +59,10 @@ final class BidRepository
                 'auction_id' => absint($auctionId),
                 'bid'        => sanitize_text_field($bid),
                 'date'       => sanitize_text_field($date),
+                'quantity'   => max(1, absint($quantity)),
+                'max_bid'    => '' === $maxBid ? '' : sanitize_text_field($maxBid),
             ),
-            array('%d', '%d', '%s', '%s')
+            array('%d', '%d', '%s', '%s', '%d', '%s')
         );
 
         return (bool) $inserted;
@@ -180,4 +182,110 @@ final class BidRepository
 
         return (bool) $deleted;
     }
+    /**
+     * Get the highest bid row for an auction.
+     *
+     * @param int $productId The auction product ID.
+     * @return object|null
+     *
+     * @requirement FR-004
+     * @babok FR-004
+     */
+    public function getMaxBidRow(int $productId)
+    {
+        $rows = $this->get_bids_auction($productId);
+        if (empty($rows)) {
+            return null;
+        }
+        usort($rows, function ($a, $b) {
+            $diff = (float) $b->bid - (float) $a->bid;
+            if (0.0 === $diff) {
+                return strcmp((string) $a->date, (string) $b->date);
+            }
+            return $diff > 0 ? 1 : -1;
+        });
+
+        return $rows[0];
+    }
+
+    /**
+     * Highest proxy max bid excluding a given user.
+     *
+     * @param int $productId      The auction product ID.
+     * @param int $excludeUserId  User to exclude.
+     * @return object|null
+     *
+     * @requirement FR-104
+     * @babok FR-104
+     */
+    public function getHighestProxyMax(int $productId, int $excludeUserId = 0)
+    {
+        $rows = $this->get_bids_auction($productId);
+        $best = null;
+        foreach ($rows as $row) {
+            if ($excludeUserId > 0 && (int) $row->user_id === $excludeUserId) {
+                continue;
+            }
+            if (!isset($row->max_bid) || '' === $row->max_bid) {
+                continue;
+            }
+            if ($best === null || (float) $row->max_bid > (float) $best->max_bid) {
+                $best = $row;
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * Get the highest proxy max bid placed by a specific user.
+     *
+     * @param int $userId    The user ID.
+     * @param int $productId The auction product ID.
+     * @return float
+     *
+     * @requirement FR-104
+     * @babok FR-104
+     */
+    public function getUserMaxBid(int $userId, int $productId): float
+    {
+        $rows = $this->get_bids_auction($productId);
+        $best = 0.0;
+        foreach ($rows as $row) {
+            if ((int) $row->user_id !== $userId || !isset($row->max_bid) || '' === $row->max_bid) {
+                continue;
+            }
+            $best = max($best, (float) $row->max_bid);
+        }
+
+        return $best;
+    }
+
+    /**
+     * Get auctions a user has bid on with their highest bid per auction.
+     *
+     * @param int $userId The user ID.
+     * @return array
+     *
+     * @requirement FR-004
+     * @babok FR-004
+     */
+    public function getAuctionsByUser(int $userId): array
+    {
+        $query = $this->wpdb->prepare(
+            "SELECT auction_id FROM {$this->table} WHERE user_id = %d GROUP by auction_id ORDER by date DESC",
+            absint($userId)
+        );
+        $results = $this->wpdb->get_results($query);
+        if (!is_array($results)) {
+            return array();
+        }
+
+        foreach ($results as &$row) {
+            $row->max_bid = $this->getUserMaxBid($userId, (int) $row->auction_id);
+        }
+
+        return $results;
+    }
+
 }

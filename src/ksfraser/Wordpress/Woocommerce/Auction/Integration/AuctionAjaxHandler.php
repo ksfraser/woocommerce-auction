@@ -5,147 +5,166 @@ declare(strict_types=1);
 namespace ksfraser\Wordpress\Woocommerce\Auction\Integration;
 
 use ksfraser\Wordpress\Woocommerce\Auction\Domain\BidValidator;
-use ksfraser\Wordpress\Woocommerce\Auction\Domain\BidIncrementRule;
-use ksfraser\Wordpress\Woocommerce\Auction\Domain\BidIncrementCalculator;
-use ksfraser\Wordpress\Woocommerce\Auction\Domain\ReservePriceValidator;
 use ksfraser\Wordpress\Woocommerce\Auction\Repository\BidRepository;
 
 /**
- * Handles AJAX bid placement for auction products.
+ * Handles AJAX bid placement for English/Dutch auction products.
  *
- * Replaces YITH_WCACT_Auction_Ajax with PSR-4, dependency-injected class.
+ * Replaces legacy YITH_WCACT_Auction_Ajax with a PSR-4 implementation.
  *
  * @requirement FR-003
- * @babok FR-406
- *
- * Class Relationships:
- *   AuctionAjaxHandler --uses--> BidValidator
- *   AuctionDependencies --uses--> BidIncrementRule
- *   DutchAuctionEngine --uses--> AuctionDependencies
+ * @babok FR-003
  */
 final class AuctionAjaxHandler
 {
     /** @var BidValidator */
     private $bidValidator;
 
-    /** @var BidIncrementRule|null */
-    private $bidIncrementRule;
-
-    /** @var BidIncrementCalculator */
-    private $bidIncrementCalculator;
-
-    /** @var ReservePriceValidator */
-    private $reservePriceValidator;
-
     /** @var BidRepository */
     private $bidRepository;
 
-    /**
-     * @param BidValidator $bidValidator
-     * @param BidRepository $bidRepository
-     * @param BidIncrementRule|null $bidIncrementRule
-     * @param BidIncrementCalculator|null $bidIncrementCalculator
-     * @param ReservePriceValidator|null $reservePriceValidator
-     * @babok FR-406
-     * @requirement FR-003
-     */
-    public function __construct(
-        BidValidator $bidValidator,
-        BidRepository $bidRepository,
-        BidIncrementRule $bidIncrementRule = null,
-        BidIncrementCalculator $bidIncrementCalculator = null,
-        ReservePriceValidator $reservePriceValidator = null
-    ) {
-        $this->bidValidator = $bidValidator;
-        $this->bidRepository = $bidRepository;
-        $this->bidIncrementRule = $bidIncrementRule;
-        $this->bidIncrementCalculator = $bidIncrementCalculator;
-        $this->reservePriceValidator = $reservePriceValidator;
+    public function __construct(BidValidator $bidValidator = null, BidRepository $bidRepository = null)
+    {
+        $this->bidValidator = $bidValidator ?: new BidValidator();
+        $this->bidRepository = $bidRepository ?: new BidRepository();
+    }
+
+    public function register(): void
+    {
+        add_action('wp_ajax_ksf_wcact_add_bid', array($this, 'handleAddBid'));
+        add_action('wp_ajax_yith_wcact_add_bid', array($this, 'handleAddBid'));
+        add_action('wp_ajax_nopriv_ksf_wcact_add_bid', array($this, 'redirectToMyAccount'));
+        add_action('wp_ajax_nopriv_yith_wcact_add_bid', array($this, 'redirectToMyAccount'));
     }
 
     /**
-     * Handle AJAX bid placement request.
+     * Handle an auction bid request.
      *
      * @return void
-     * @babok FR-406
      * @requirement FR-003
+     * @babok FR-003
      */
     public function handleAddBid(): void
     {
-        // Check WordPress nonce
-        check_ajax_referer('yith_wcact_add_bid', 'security');
-
         $userId = (int) get_current_user_id();
-
-        if (!$userId) {
-            wp_send_json_error(['message' => 'You must be logged in to place a bid.']);
-            wp_die();
+        if (!apply_filters('ksf_wcact_user_can_make_bid', (bool) $userId, $userId) || !$userId) {
+            wp_send_json(array('bid_accepted' => false, 'message' => __('You must be logged in to place a bid.', 'yith-auctions-for-woocommerce')));
+            return;
         }
 
-        // Get and sanitize input
-        $bidAmount = (float) sanitize_text_field($_POST['bid'] ?? '0');
-        $productId = (int) sanitize_text_field($_POST['product'] ?? '0');
-        $quantity = (int) (sanitize_text_field($_POST['quantity'] ?? '1') ?? 1);
+        if (!isset($_POST['bid'], $_POST['product'])) {
+            wp_send_json(array('bid_accepted' => false, 'message' => __('Invalid bid request.', 'yith-auctions-for-woocommerce')));
+            return;
+        }
 
-        // Validate product
+        check_ajax_referer('ksf_wcact_add_bid', 'security', false);
+
+        $bid = (float) sanitize_text_field(wp_unslash($_POST['bid']));
+        $productId = absint(apply_filters('ksf_wcact_auction_product_id', absint($_POST['product'])));
+        $quantity = isset($_POST['quantity']) ? max(1, absint($_POST['quantity'])) : 1;
+        $maxBid = isset($_POST['max_bid']) && '' !== $_POST['max_bid']
+            ? (float) sanitize_text_field(wp_unslash($_POST['max_bid']))
+            : $bid;
+        $date = current_time('mysql');
         $product = wc_get_product($productId);
+
+        $response = array(
+            'user_id'      => $userId,
+            'product_id'   => $productId,
+            'bid'          => $bid,
+            'max_bid'      => $maxBid,
+            'quantity'     => $quantity,
+            'date'         => $date,
+            'url'          => get_permalink($productId),
+            'bid_accepted' => false,
+        );
+
         if (!$product || !$product->is_type('auction')) {
-            wp_send_json_error(['message' => 'Invalid auction product.']);
-            wp_die();
+            $response['message'] = __('Invalid auction product.', 'yith-auctions-for-woocommerce');
+            wp_send_json($response);
+            return;
         }
 
-        // Validate bid against current price
-        if (!$this->bidValidator->isValid($bidAmount, (float) $product->get_price())) {
-            wp_send_json_error([
-                'message' => 'Your bid must be higher than the current price.',
-                'current_price' => $product->get_price(),
-            ]);
-            wp_die();
+        $minimumBid = method_exists($product, 'get_minimum_bid') ? (float) $product->get_minimum_bid() : (float) $product->get_price();
+        $increment = method_exists($product, 'get_bid_increment') ? (float) $product->get_bid_increment() : 1.0;
+        $maxQty = method_exists($product, 'get_quantity') ? (int) $product->get_quantity() : 1;
+        $auctionType = method_exists($product, 'get_auction_type') ? $product->get_auction_type() : 'english';
+
+        $response['minimum_bid'] = $minimumBid;
+        $response['increment'] = $increment;
+        $response['auction_type'] = $auctionType;
+
+        if ($quantity > $maxQty) {
+            $response['message'] = sprintf(__('Quantity cannot exceed %d.', 'yith-auctions-for-woocommerce'), $maxQty);
+            wp_send_json($response);
+            return;
         }
 
-        // Validate bid increment rules if configured
-        if ($this->bidIncrementRule !== null && !$this->bidIncrementRule->isValidNextBid((float) $product->get_price(), $bidAmount)) {
-            wp_send_json_error([
-                'message' => 'Bid does not meet increment rules.',
-                'current_price' => $product->get_price(),
-            ]);
-            wp_die();
+        if ('dutch' === $auctionType) {
+            $currentDutch = (float) $product->get_current_dutch_price();
+            $floor = (float) $product->get_dutch_floor_price();
+            $response['current_price'] = $currentDutch;
+            $response['floor_price'] = $floor;
+
+            if ($maxBid >= $currentDutch && $currentDutch >= $floor) {
+                $this->bidRepository->add_bid($userId, $productId, (string) $currentDutch, $date, $quantity, (string) $maxBid);
+                $response['bid_accepted'] = true;
+                $response['bid'] = $currentDutch;
+                $response['winning_price'] = $currentDutch;
+                $product->set_price($currentDutch);
+                $product->save();
+                update_post_meta($productId, '_yith_auction_closed_buy_now', 1);
+                do_action('ksf_wcact_dutch_auction_won', $productId, $userId, $currentDutch, $maxBid, $quantity);
+            } else {
+                $response['message'] = __('Max bid must meet the current Dutch price.', 'yith-auctions-for-woocommerce');
+            }
+
+            wp_send_json($response);
+            return;
         }
 
-        // Check reserve price if configured
-        if ($this->reservePriceValidator !== null && !$this->reservePriceValidator->is_reserve_met($bidAmount)) {
-            wp_send_json_error([
-                'message' => 'Bid does not meet reserve price.',
-                'reserve_price' => $this->reservePriceValidator->reservePrice(),
-            ]);
-            wp_die();
+        if ($maxBid < $bid) {
+            $maxBid = $bid;
         }
 
-        // Persist bid
-        try {
-            $bidId = $this->bidRepository->addBid(
-                $userId,
-                $productId,
-                $bidAmount,
-                current_time('mysql')
-            );
+        $existing = $this->bidRepository->getMaxBidRow($productId);
+        $currentHighest = $existing ? (float) $existing->bid : 0.0;
+        $minNext = $existing ? $currentHighest + $increment : $minimumBid;
+        $rivalProxy = $this->bidRepository->getHighestProxyMax($productId, $userId);
 
-            // Update product price
-            $product->set_price($bidAmount);
+        if ($rivalProxy && (int) $rivalProxy->user_id !== $userId && (float) $rivalProxy->max_bid >= $minNext) {
+            $autoBid = min(max($bid, $minNext), (float) $rivalProxy->max_bid);
+            if ($autoBid >= $minNext) {
+                $this->bidRepository->add_bid($userId, $productId, (string) $autoBid, $date, $quantity, (string) $maxBid);
+                $response['bid_accepted'] = true;
+                $response['bid'] = $autoBid;
+                $response['proxy_outbid'] = true;
+            } else {
+                $response['message'] = sprintf(__('Outbid. Your max bid must be at least %s.', 'yith-auctions-for-woocommerce'), wc_price($minNext));
+            }
+        } elseif ($bid >= $minNext) {
+            $this->bidRepository->add_bid($userId, $productId, (string) $bid, $date, $quantity, (string) $maxBid);
+            $response['bid_accepted'] = true;
+        } elseif ($maxBid >= $minNext) {
+            $this->bidRepository->add_bid($userId, $productId, (string) $minNext, $date, $quantity, (string) $maxBid);
+            $response['bid_accepted'] = true;
+            $response['bid'] = $minNext;
+        } else {
+            $response['message'] = sprintf(__('Bid must be at least %s.', 'yith-auctions-for-woocommerce'), wc_price($minNext));
+        }
+
+        if ($response['bid_accepted']) {
+            $currentBid = method_exists($product, 'get_current_bid') ? (float) $product->get_current_bid() : (float) $response['bid'];
+            $product->set_price($currentBid);
             $product->save();
-
-            wp_send_json_success([
-                'success' => true,
-                'bid_id' => $bidId,
-                'bid' => $bidAmount,
-                'product_id' => $productId,
-                'current_price' => $product->get_price(),
-                'message' => 'Bid placed successfully.',
-            ]);
-        } catch (\Exception $e) {
-            wp_send_json_error(['message' => $e->getMessage()]);
         }
 
-        wp_die();
+        wp_send_json($response);
+    }
+
+    public function redirectToMyAccount(): void
+    {
+        wp_safe_redirect(wc_get_page_permalink('myaccount'));
+        exit;
     }
 }

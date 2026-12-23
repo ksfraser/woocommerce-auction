@@ -25,7 +25,8 @@
       "WC\\Auction\\": [
         "src/",
         "includes/"
-      ]
+      ],
+      "Yith\\Auctions\\": "src/"
     }
   },
   "autoload-dev": {

@@ -115,7 +115,7 @@ class EntryFeeRepository
         $this->validateRequired($auction_id, 'auction_id');
         $this->validateRequired($bidder_id, 'bidder_id');
         $this->validateRequired($amount, 'amount');
-        $this->validateEnum($status, ['PENDING', 'COMPLETED', 'FAILED', 'REFUNDED']);
+        $this->validateEnum($status, ['PENDING', 'COMPLETED', 'FAILED', 'REFUNDED'], 'status');
 
         $entry_fee_id = wp_generate_uuid4();
         $recorded_at = current_time('mysql');
@@ -165,7 +165,7 @@ class EntryFeeRepository
      */
     public function updateEntryFeeStatus(string $entry_fee_id, string $new_status): bool
     {
-        $this->validateEnum($new_status, ['PENDING', 'COMPLETED', 'FAILED', 'REFUNDED']);
+        $this->validateEnum($new_status, ['PENDING', 'COMPLETED', 'FAILED', 'REFUNDED'], 'status');
 
         $update_data = [
             'status' => $new_status,
@@ -268,7 +268,7 @@ class EntryFeeRepository
         $this->validateRequired($seller_id, 'seller_id');
         $this->validateRequired($hammer_price, 'hammer_price');
         $this->validateRequired($commission_amount, 'commission_amount');
-        $this->validateEnum($status, ['PENDING', 'PAID', 'DISPUTED']);
+        $this->validateEnum($status, ['PENDING', 'PAID', 'DISPUTED'], 'status');
 
         $commission_id = wp_generate_uuid4();
         $recorded_at = current_time('mysql');
@@ -318,7 +318,7 @@ class EntryFeeRepository
      */
     public function updateCommissionStatus(string $commission_id, string $new_status): bool
     {
-        $this->validateEnum($new_status, ['PENDING', 'PAID', 'DISPUTED']);
+        $this->validateEnum($new_status, ['PENDING', 'PAID', 'DISPUTED'], 'status');
 
         $update_data = [
             'status' => $new_status,
@@ -371,7 +371,7 @@ class EntryFeeRepository
     public function getAuctionCommissions(int $auction_id, ?string $status = null): array
     {
         if ($status) {
-            $this->validateEnum($status, ['PENDING', 'PAID', 'DISPUTED']);
+            $this->validateEnum($status, ['PENDING', 'PAID', 'DISPUTED'], 'status');
             $query = $this->wpdb->prepare(
                 "SELECT * FROM {$this->fvf_table} 
                  WHERE auction_id = %d AND status = %s 

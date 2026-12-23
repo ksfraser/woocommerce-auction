@@ -1,5 +1,4 @@
 <?php
-
 namespace Tests\Unit\Repository;
 
 use PHPUnit\Framework\TestCase;

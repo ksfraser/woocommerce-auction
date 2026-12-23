@@ -14,7 +14,7 @@ use ksfraser\Wordpress\Woocommerce\Auction\Integration\AuctionFrontend;
  * Test suite for frontend auction display and bid form rendering.
  *
  * @package Tests\Unit\Service
- * @requirement FR-005
+ * @requirement FR-408
  * @covers \ksfraser\Wordpress\Woocommerce\Auction\Integration\AuctionFrontend
  * @group unit
  * @group service
@@ -60,7 +60,7 @@ class AuctionFrontendTest extends TestCase
      * Test getting auction data when product is not an auction.
      *
      * @test
-     * @requirement FR-005
+     * @requirement FR-408
      */
     public function test_get_auction_data_not_auction_product(): void
     {
@@ -79,7 +79,7 @@ class AuctionFrontendTest extends TestCase
      * Test getting auction data successfully.
      *
      * @test
-     * @requirement FR-005
+     * @requirement FR-408
      */
     public function test_get_auction_data_success(): void
     {
@@ -141,7 +141,7 @@ class AuctionFrontendTest extends TestCase
      * Test getting current user bid when not logged in.
      *
      * @test
-     * @requirement FR-005
+     * @requirement FR-408
      */
     public function test_get_current_user_bid_not_logged_in(): void
     {
@@ -162,7 +162,7 @@ class AuctionFrontendTest extends TestCase
      * when a user ID is available.
      *
      * @test
-     * @requirement FR-005
+     * @requirement FR-408
      */
     public function test_get_current_user_bid_repository_interaction(): void
     {
@@ -191,7 +191,7 @@ class AuctionFrontendTest extends TestCase
      * Test isAuctionActive when auction hasn't started.
      *
      * @test
-     * @requirement FR-005
+     * @requirement FR-408
      */
     public function test_is_auction_active_not_started(): void
     {
@@ -212,7 +212,7 @@ class AuctionFrontendTest extends TestCase
      * Test isAuctionActive when auction has ended.
      *
      * @test
-     * @requirement FR-005
+     * @requirement FR-408
      */
     public function test_is_auction_active_ended(): void
     {
@@ -233,7 +233,7 @@ class AuctionFrontendTest extends TestCase
      * Test isAuctionActive when auction is currently active.
      *
      * @test
-     * @requirement FR-005
+     * @requirement FR-408
      */
     public function test_is_auction_active_current(): void
     {
