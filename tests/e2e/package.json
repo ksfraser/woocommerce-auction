@@ -1,0 +1,16 @@
+{
+  "name": "woocommerce-auction-e2e",
+  "version": "1.0.0",
+  "description": "E2E tests for WooCommerce Auction plugin using Playwright",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "install:browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0"
+  },
+  "dependencies": {}
+}

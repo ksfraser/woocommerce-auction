@@ -54,12 +54,12 @@ debug.log
 error.log
 php-error.log
 
-# Node (if using build tools)
-node_modules/
-npm-debug.log
-yarn-error.log
-package-lock.json
-yarn.lock
+# Playwright E2E test artifacts
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+tests/e2e/blob-report/
+tests/e2e/node_modules/
+tests/e2e/package-lock.json
 
 # Temporary files
 *.tmp
