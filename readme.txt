@@ -1,14 +1,14 @@
-=== YITH Auctions for WooCommerce ===
+=== KSF Auctions for WooCommerce ===
 
-Contributors: yithemes
-Tags: woocommerce, auctions, auction, woocommerce auction, woocommerce auctions, wc, wc auctions, wc auction, bidding, yit, yith, yithemes
+Contributors: ksfraser
+Tags: woocommerce, auctions, auction, woocommerce auction, bidding, events, tickets, ksf
 Requires at least: 4.0
-Tested up to: 4.9.4
+Tested up to: 6.5
 Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-YITH Auctions for WooCommerce plugin allows buyers to grab products for their best price and vendors to generate profit, even bigger than expected.
+KSF Auctions for WooCommerce (forked/refactored from YITH Auctions) adds auction products to WooCommerce, with a PSR-4 architecture and added event/ticket/check-in capabilities.
 
 == Description ==
 

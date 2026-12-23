@@ -1,6 +1,6 @@
 {
   "name": "ksfraser/woocommerce-auction",
-  "description": "WooCommerce Auction plugin - forked from YITH Auctions for WooCommerce",
+  "description": "KSF Auctions for WooCommerce - refactored auction plugin with PSR-4 services and event/ticket capabilities",
   "type": "wordpress-plugin",
   "license": "GPL-3.0-or-later",
   "require": {

@@ -65,6 +65,17 @@ final class Plugin
                     $auctionDeps = new \ksfraser\Wordpress\Woocommerce\Auction\Integration\AuctionDependencies();
                     $auctionDeps->register();
                 }
+
+                // Register auction admin (admin pages, settings, product tabs)
+                if (class_exists(\ksfraser\Wordpress\Woocommerce\Auction\Integration\AuctionAdmin::class)) {
+                    $admin = new \ksfraser\Wordpress\Woocommerce\Auction\Integration\AuctionAdmin(
+                        new \ksfraser\Wordpress\Woocommerce\Auction\Domain\BidValidator(),
+                        new \ksfraser\Wordpress\Woocommerce\Auction\Repository\BidRepository()
+                    );
+                    $admin->register();
+                }
+
+                // TODO: wire AuctionFrontend hooks (class currently has no register()).
             }
         );
 

@@ -1,12 +1,12 @@
 <?php
 /*
-Plugin Name: YITH Auctions for WooCommerce
-Plugin URI: https://yithemes.com/themes/plugins/yith-auctions-for-woocommerce/
-Description: With<code><strong> YITH Auctions for WooCommerce</strong></code>, your customers can purchase products at the best price ever taking full advantage of the online auction system as the most popular portals, such as eBay, can do. <a href="https://yithemes.com/" target="_blank">Get more plugins for your e-commerce on <strong>YITH</strong></a>.
-Author: YITH
+Plugin Name: KSF Auctions for WooCommerce
+Plugin URI: https://github.com/ksfraser/woocommerce-auction
+Description: WooCommerce auctions (forked/refactored from YITH Auctions) with PSR-4 architecture, dependency-injected services, and event/ticket/check-in capabilities.
+Author: KSFraser
 Text Domain: yith-auctions-for-woocommerce
 Version: 1.2.4
-Author URI: https://yithemes.com/
+Author URI: https://github.com/ksfraser
 WC requires at least: 3.0.0
 WC tested up to: 3.4.2
 */
@@ -35,6 +35,9 @@ if (file_exists($ksfAutoload)) {
 // Local dev fallback before sibling packages are published.
 spl_autoload_register(static function (string $class): void {
     $prefixes = array(
+        // In-plugin PSR-4 classes (e.g. ksfraser\\Wordpress\\Woocommerce\\Auction\\...).
+        'ksfraser\\' => __DIR__ . '/src/ksfraser/',
+        // Sibling package fallbacks for local monorepo dev.
         'ksfraser\\Wordpress\\Woocommerce\\' => __DIR__ . '/../ksf_Woocommerce/src/',
         'ksfraser\\Wordpress\\' => __DIR__ . '/../ksf_Wordpress/src/',
     );

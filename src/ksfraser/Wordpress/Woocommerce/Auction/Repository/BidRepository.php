@@ -32,10 +32,10 @@ final class BidRepository
      *
      * @requirement FR-004
      */
-    public function __construct(\wpdb $wpdb, string $table = '')
+    public function __construct($wpdb = null, string $table = '')
     {
-        $this->wpdb = $wpdb;
-        $this->table = $table !== '' ? $table : $wpdb->prefix . 'yith_wcact_auction';
+        $this->wpdb = $wpdb ?: $GLOBALS['wpdb'];
+        $this->table = $table !== '' ? $table : $this->wpdb->prefix . 'yith_wcact_auction';
     }
 
     /**
