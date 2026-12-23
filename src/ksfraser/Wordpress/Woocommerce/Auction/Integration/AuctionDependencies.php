@@ -29,6 +29,17 @@ final class AuctionDependencies
         $this->checker = $checker ?: new DependencyChecker();
     }
 
+    /**
+     * Get list of missing dependencies.
+     *
+     * @return string[] List of missing dependency names
+     * @babok NFR-001
+     * @babok FR-301
+     * @babok FR-404
+     * @requirement NFR-001
+     * @requirement FR-301
+     * @requirement FR-404
+     */
     public function missing(): array
     {
         $missing = array();
@@ -42,9 +53,45 @@ final class AuctionDependencies
         return $missing;
     }
 
+    /**
+     * Check if all dependencies are present.
+     *
+     * @return bool True if ready
+     * @babok NFR-001
+     * @babok FR-301
+     * @babok FR-404
+     * @requirement NFR-001
+     * @requirement FR-301
+     * @requirement FR-404
+     */
     public function isReady(): bool
     {
         return $this->missing() === array();
+    }
+
+    /**
+     * Get HTML for missing dependencies notice.
+     *
+     * @return string HTML notice markup or empty string if all dependencies present
+     *
+     * @requirement FR-404
+     * @babok FR-404
+     */
+    public function missingDependenciesNotice(): string
+    {
+        $missing = $this->missing();
+        if ($missing === []) {
+            return '';
+        }
+
+        $items = array_map(function (string $dep): string {
+            return sprintf('<li>%s</li>', htmlspecialchars($dep, ENT_QUOTES, 'UTF-8'));
+        }, $missing);
+
+        return '<div class="error"><p>' . sprintf(
+            'WooCommerce Auction requires the following missing dependencies:<ul>%s</ul>',
+            implode('', $items)
+        ) . '</p></div>';
     }
 
     /**
@@ -69,6 +116,10 @@ final class AuctionDependencies
      * AJAX handler for confirming a bid via confirmation token.
      *
      * @return void
+     * @babok FR-301
+     * @requirement NFR-001
+     * @requirement FR-301
+     * @requirement FR-404
      */
     public function ajaxConfirmBid(): void
     {
@@ -102,6 +153,10 @@ final class AuctionDependencies
      * AJAX handler for checking in a bid ticket via QR code scan.
      *
      * @return void
+     * @babok FR-404
+     * @requirement NFR-001
+     * @requirement FR-301
+     * @requirement FR-404
      */
     public function ajaxCheckInTicket(): void
     {

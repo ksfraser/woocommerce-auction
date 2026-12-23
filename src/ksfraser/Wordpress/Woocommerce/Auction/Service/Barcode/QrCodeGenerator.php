@@ -33,6 +33,12 @@ final class QrCodeGenerator
     /** @var int */
     private $margin;
 
+    /**
+     * @param int $size    QR code size in pixels
+     * @param int $margin  QR code margin in pixels
+     * @babok FR-402
+     * @requirement FR-402
+     */
     public function __construct(int $size = 300, int $margin = 10)
     {
         if ($size <= 0) {
@@ -46,6 +52,14 @@ final class QrCodeGenerator
         $this->margin = $margin;
     }
 
+    /**
+     * Generate QR code SVG for a ticket barcode.
+     *
+     * @param TicketBarcode $barcode The ticket barcode to encode
+     * @return QrCode
+     * @babok FR-402
+     * @requirement FR-402
+     */
     public function generate(TicketBarcode $barcode): QrCode
     {
         $qrCode = EndroidQrCode::create($barcode->value())

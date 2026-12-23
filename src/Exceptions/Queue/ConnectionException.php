@@ -7,6 +7,7 @@
  * 
  * @package WC\Auction\Exceptions\Queue
  * @requirement REQ-AB-001: Support async auto-bid processing
+ * @babok NFR-001: Exception hierarchy (queue connection errors)
  */
 
 namespace WC\Auction\Exceptions\Queue;

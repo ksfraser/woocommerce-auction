@@ -11,6 +11,7 @@ namespace Yith\Auctions\Traits;
  * @package Yith\Auctions\Traits
  * @requirement REQ-REPOSITORY-001: Standardized data access patterns
  * @requirement REQ-SECURITY-SQL-001: SQL injection prevention via prepared statements
+ * @babok NFR-001: Data access layer (standardized repository pattern)
  */
 trait RepositoryTrait
 {
@@ -29,6 +30,7 @@ trait RepositoryTrait
      *
      * @param \wpdb $wpdb WordPress database object
      * @requirement REQ-REPOSITORY-001
+     * @babok NFR-001
      */
     protected function initRepository(\wpdb $wpdb): void
     {
@@ -43,6 +45,7 @@ trait RepositoryTrait
      *
      * @return string Full table name
      * @requirement REQ-REPOSITORY-001
+     * @babok NFR-001
      */
     protected function getTable(): string
     {
@@ -58,6 +61,7 @@ trait RepositoryTrait
      * @return array Query results
      * @requirement REQ-REPOSITORY-001
      * @requirement REQ-SECURITY-SQL-001
+     * @babok NFR-001
      */
     protected function query(string $query, array $params = [], string $output = ARRAY_A): array
     {
@@ -83,6 +87,7 @@ trait RepositoryTrait
      * @return array|object|null Single row or null
      * @requirement REQ-REPOSITORY-001
      * @requirement REQ-SECURITY-SQL-001
+     * @babok NFR-001
      */
     protected function queryRow(string $query, array $params = [], string $output = ARRAY_A)
     {
@@ -107,6 +112,7 @@ trait RepositoryTrait
      * @return mixed Scalar value or null
      * @requirement REQ-REPOSITORY-001
      * @requirement REQ-SECURITY-SQL-001
+     * @babok NFR-001
      */
     protected function queryVar(string $query, array $params = [])
     {
@@ -128,6 +134,7 @@ trait RepositoryTrait
      *
      * @return bool Success
      * @requirement REQ-REPOSITORY-001
+     * @babok NFR-001
      */
     protected function beginTransaction(): bool
     {
@@ -139,6 +146,7 @@ trait RepositoryTrait
      *
      * @return bool Success
      * @requirement REQ-REPOSITORY-001
+     * @babok NFR-001
      */
     protected function commit(): bool
     {
@@ -150,6 +158,7 @@ trait RepositoryTrait
      *
      * @return bool Success
      * @requirement REQ-REPOSITORY-001
+     * @babok NFR-001
      */
     protected function rollback(): bool
     {

@@ -32,6 +32,14 @@ final class BidIncrementCalculator
         );
     }
 
+    /**
+     * Calculate the next valid bid using configured increment ranges.
+     *
+     * @param float $currentBid Current bid amount
+     * @return float Next valid bid amount
+     * @babok FR-101
+     * @requirement FR-101
+     */
     public function next_bid(float $currentBid): float
     {
         foreach ($this->ranges as [$min, $max, $increment]) {

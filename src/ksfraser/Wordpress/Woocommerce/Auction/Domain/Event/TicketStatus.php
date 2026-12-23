@@ -28,36 +28,71 @@ final class TicketStatus
         $this->status = $status;
     }
 
+    /**
+     * @return self
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public static function pending(): self
     {
         return new self(self::PENDING);
     }
 
+    /**
+     * @return self
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public static function checkedIn(): self
     {
         return new self(self::CHECKED_IN);
     }
 
+    /**
+     * @return self
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public static function cancelled(): self
     {
         return new self(self::CANCELLED);
     }
 
+    /**
+     * @return bool
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function isPending(): bool
     {
         return $this->status === self::PENDING;
     }
 
+    /**
+     * @return bool
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function isCheckedIn(): bool
     {
         return $this->status === self::CHECKED_IN;
     }
 
+    /**
+     * @return bool
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function isCancelled(): bool
     {
         return $this->status === self::CANCELLED;
     }
 
+    /**
+     * @return string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function __toString(): string
     {
         return $this->status;

@@ -9,6 +9,7 @@ namespace Yith\Auctions\ValueObjects;
  *
  * @package Yith\Auctions\ValueObjects
  * @requirement REQ-AUTO-BID-STATUS-001: Auto-bid status enumeration
+ * @babok NFR-001: Value objects (auto-bid status enum)
  */
 final class AutoBidStatus
 {
@@ -51,6 +52,7 @@ final class AutoBidStatus
      * @param string $status Status to verify
      * @return bool True if valid
      * @requirement REQ-AUTO-BID-STATUS-001
+     * @babok NFR-001
      */
     public static function isValid(string $status): bool
     {
@@ -63,6 +65,7 @@ final class AutoBidStatus
      * @param string $status Status to check
      * @return bool True if terminal
      * @requirement REQ-AUTO-BID-STATUS-001
+     * @babok NFR-001
      */
     public static function isTerminal(string $status): bool
     {
@@ -75,6 +78,7 @@ final class AutoBidStatus
      * @param string $status Status to check
      * @return bool True if bids can be placed
      * @requirement REQ-AUTO-BID-STATUS-001
+     * @babok NFR-001
      */
     public static function isBiddingActive(string $status): bool
     {

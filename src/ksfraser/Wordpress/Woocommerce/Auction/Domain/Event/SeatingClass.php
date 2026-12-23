@@ -45,36 +45,83 @@ final class SeatingClass
         $this->description = $description;
     }
 
+    /**
+     * @param string $name
+     * @param float $price
+     * @param int $totalSeats
+     * @param ?string $description
+     * @return self
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public static function vip(string $name, float $price, int $totalSeats, ?string $description = null): self
     {
         return new self($name, $price, $totalSeats, $description);
     }
 
+    /**
+     * @param string $name
+     * @param float $price
+     * @param int $totalSeats
+     * @param ?string $description
+     * @return self
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public static function general(string $name, float $price, int $totalSeats, ?string $description = null): self
     {
         return new self($name, $price, $totalSeats, $description);
     }
 
+    /**
+     * @param string $name
+     * @param float $price
+     * @param int $totalSeats
+     * @param ?string $description
+     * @return self
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public static function budget(string $name, float $price, int $totalSeats, ?string $description = null): self
     {
         return new self($name, $price, $totalSeats, $description);
     }
 
+    /**
+     * @return string
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function name(): string
     {
         return $this->name;
     }
 
+    /**
+     * @return float
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function price(): float
     {
         return $this->price;
     }
 
+    /**
+     * @return int
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function totalSeats(): int
     {
         return $this->totalSeats;
     }
 
+    /**
+     * @return ?string
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function description(): ?string
     {
         return $this->description;

@@ -23,6 +23,8 @@ use Yith\Auctions\ValueObjects\Money;
  * @package Yith\Auctions\Contracts
  * @requirement REQ-ENTRY-FEE-PAYMENT-001: Payment gateway abstraction
  * @requirement REQ-ENTRY-FEE-VALIDATION-001: Card validation
+ * @babok NFR-001: Payment gateway contract (Strategy pattern)
+ * @babok FR-103: Entry fees (payment gateway interface)
  *
  * Architecture Diagram:
  *
@@ -66,6 +68,8 @@ interface PaymentGatewayInterface
      * @throws ValidationException If card details invalid
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Create payment method
+     * @babok NFR-001
+     * @babok FR-103
      */
     public function createPaymentMethod(array $payment_method): array;
 
@@ -105,6 +109,8 @@ interface PaymentGatewayInterface
      * @throws CardExpiredException If card expired
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Authorize payment hold
+     * @babok NFR-001
+     * @babok FR-103
      */
     public function authorizePayment(string $payment_token, Money $amount, array $context = []): array;
 
@@ -135,6 +141,8 @@ interface PaymentGatewayInterface
      * @throws AmountMismatchException If amount > authorized
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Charge held amount
+     * @babok NFR-001
+     * @babok FR-103
      */
     public function capturePayment(string $auth_id, Money $amount, array $context = []): array;
 
@@ -166,6 +174,8 @@ interface PaymentGatewayInterface
      * @throws AuthorizationExpiredException If hold expired before refund
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Release holds and refunds
+     * @babok NFR-001
+     * @babok FR-103
      */
     public function refundPayment(string $auth_id, ?Money $amount = null, array $context = []): array;
 
@@ -190,6 +200,8 @@ interface PaymentGatewayInterface
      * @throws ValidationException If token invalid
      *
      * @requirement REQ-ENTRY-FEE-VALIDATION-001: Card verification
+     * @babok NFR-001
+     * @babok FR-103
      */
     public function verifyPaymentMethod(string $payment_token, array $context = []): array;
 
@@ -213,6 +225,8 @@ interface PaymentGatewayInterface
      * @throws PaymentException If retrieval fails
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Payment method retrieval
+     * @babok NFR-001
+     * @babok FR-103
      */
     public function getPaymentMethodDetails(string $payment_token): array;
 
@@ -222,6 +236,8 @@ interface PaymentGatewayInterface
      * @return string Provider name (e.g. 'square', 'stripe')
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Provider identification
+     * @babok NFR-001
+     * @babok FR-103
      */
     public function getProviderName(): string;
 }

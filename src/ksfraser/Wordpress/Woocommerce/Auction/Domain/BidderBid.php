@@ -25,6 +25,15 @@ final class BidderBid
     /** @var int */
     private $maxQuantity;
 
+    /**
+     * @param int $userId
+     * @param float $maxBid
+     * @param int $maxQuantity
+     * @babok FR-300
+     * @babok FR-301
+     * @requirement FR-300
+     * @requirement FR-301
+     */
     public function __construct(int $userId, float $maxBid, int $maxQuantity)
     {
         if ($maxBid < 0) {
@@ -39,21 +48,49 @@ final class BidderBid
         $this->maxQuantity = $maxQuantity;
     }
 
+    /**
+     * @return int
+     * @babok FR-300
+     * @babok FR-301
+     * @requirement FR-300
+     * @requirement FR-301
+     */
     public function userId(): int
     {
         return $this->userId;
     }
 
+    /**
+     * @return float
+     * @babok FR-300
+     * @babok FR-301
+     * @requirement FR-300
+     * @requirement FR-301
+     */
     public function maxBid(): float
     {
         return $this->maxBid;
     }
 
+    /**
+     * @return int
+     * @babok FR-300
+     * @babok FR-301
+     * @requirement FR-300
+     * @requirement FR-301
+     */
     public function maxQuantity(): int
     {
         return $this->maxQuantity;
     }
 
+    /**
+     * @return int
+     * @babok FR-300
+     * @babok FR-301
+     * @requirement FR-300
+     * @requirement FR-301
+     */
     public function remainingQuantity(): int
     {
         return $this->maxQuantity;

@@ -20,6 +20,13 @@ final class EntryFeeCalculator
         $this->entryFee = $entryFee;
     }
 
+    /**
+     * Get the configured entry fee.
+     *
+     * @return float Entry fee amount
+     * @babok FR-103
+     * @requirement FR-103
+     */
     public function entry_fee(): float
     {
         return $this->entryFee;

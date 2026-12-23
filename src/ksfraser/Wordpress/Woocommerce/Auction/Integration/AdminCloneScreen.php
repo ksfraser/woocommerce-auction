@@ -35,12 +35,26 @@ final class AdminCloneScreen
         $this->cloner = $cloner;
     }
 
+    /**
+     * Register admin menu and form submit handler.
+     *
+     * @return void
+     * @babok FR-305
+     * @requirement FR-305
+     */
     public function register(): void
     {
         add_action('admin_menu', [$this, 'addAdminMenu']);
         add_action('admin_init', [$this, 'handleFormSubmit']);
     }
 
+    /**
+     * Add WooCommerce admin submenu page.
+     *
+     * @return void
+     * @babok FR-305
+     * @requirement FR-305
+     */
     public function addAdminMenu(): void
     {
         add_submenu_page(
@@ -53,6 +67,13 @@ final class AdminCloneScreen
         );
     }
 
+    /**
+     * Handle clone form submission.
+     *
+     * @return void
+     * @babok FR-305
+     * @requirement FR-305
+     */
     public function handleFormSubmit(): void
     {
         if (!isset($_POST['ksf_wcact_clone_submit'])) {
@@ -154,6 +175,13 @@ final class AdminCloneScreen
         exit;
     }
 
+    /**
+     * Render the clone auction admin screen.
+     *
+     * @return void
+     * @babok FR-305
+     * @requirement FR-305
+     */
     public function renderScreen(): void
     {
         $products = get_posts([

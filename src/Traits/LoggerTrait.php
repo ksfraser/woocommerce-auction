@@ -10,6 +10,7 @@ namespace Yith\Auctions\Traits;
  *
  * @package Yith\Auctions\Traits
  * @requirement REQ-LOGGING-001: Structured logging with configurable levels
+ * @babok NFR-001: Logging and monitoring (structured log output)
  */
 trait LoggerTrait
 {
@@ -34,6 +35,7 @@ trait LoggerTrait
      * @param string $level One of: ERROR, WARNING, INFO, DEBUG
      * @throws \InvalidArgumentException If level is invalid
      * @requirement REQ-LOGGING-001
+     * @babok NFR-001
      */
     public function setLogLevel(string $level): void
     {
@@ -52,6 +54,7 @@ trait LoggerTrait
      * @param string $message Error message
      * @param array  $context Additional context data
      * @requirement REQ-LOGGING-001
+     * @babok NFR-001
      */
     protected function logError(string $message, array $context = []): void
     {
@@ -64,6 +67,7 @@ trait LoggerTrait
      * @param string $message Warning message
      * @param array  $context Additional context data
      * @requirement REQ-LOGGING-001
+     * @babok NFR-001
      */
     protected function logWarning(string $message, array $context = []): void
     {
@@ -76,6 +80,7 @@ trait LoggerTrait
      * @param string $message Info message
      * @param array  $context Additional context data
      * @requirement REQ-LOGGING-001
+     * @babok NFR-001
      */
     protected function logInfo(string $message, array $context = []): void
     {
@@ -86,8 +91,9 @@ trait LoggerTrait
      * Log a debug message.
      *
      * @param string $message Debug message
-     * @param array  $context Additional context data
+     * @param array  $context Additional context
      * @requirement REQ-LOGGING-001
+     * @babok NFR-001
      */
     protected function logDebug(string $message, array $context = []): void
     {
@@ -103,6 +109,7 @@ trait LoggerTrait
      * @param string $message Log message
      * @param array  $context Additional context
      * @requirement REQ-LOGGING-001
+     * @babok NFR-001
      */
     private function log(string $level, string $message, array $context = []): void
     {

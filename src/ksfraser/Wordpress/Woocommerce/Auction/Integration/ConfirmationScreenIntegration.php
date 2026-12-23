@@ -29,6 +29,11 @@ final class ConfirmationScreenIntegration
     /** @var array<string, array> */
     private $pendingConfirmations = [];
 
+    /**
+     * @param ConfirmationScreen|null $confirmationScreen
+     * @babok FR-301
+     * @requirement FR-301
+     */
     public function __construct(?ConfirmationScreen $confirmationScreen = null)
     {
         $this->confirmationScreen = $confirmationScreen ?? new ConfirmationScreen();
@@ -44,6 +49,7 @@ final class ConfirmationScreenIntegration
      * @throws \InvalidArgumentException if quantity <= 0 or amount < 0
      *
      * @requirement FR-301
+     * @babok FR-301
      */
     public function processBid(array $bidData, int $userId): array
     {
@@ -91,6 +97,7 @@ final class ConfirmationScreenIntegration
      * @throws \LogicException if token invalid or user ID mismatch
      *
      * @requirement FR-301
+     * @babok FR-301
      */
     public function confirmBid(string $confirmationToken, int $bidderUserId): array
     {
@@ -131,6 +138,7 @@ final class ConfirmationScreenIntegration
      * @throws \InvalidArgumentException if new max bid is negative or below starting price
      *
      * @requirement FR-301
+     * @babok FR-301
      */
     public function updateMaxBid(string $confirmationToken, int $bidderUserId, float $newMaxBid, float $startingPrice = 0.0): array
     {
@@ -199,6 +207,7 @@ final class ConfirmationScreenIntegration
      * @return void
      *
      * @requirement FR-301
+     * @babok FR-301
      */
     public function register(): void
     {
@@ -214,6 +223,8 @@ final class ConfirmationScreenIntegration
      * AJAX handler for confirming a bid.
      *
      * @return void
+     * @babok FR-301
+     * @requirement FR-301
      */
     public function ajaxConfirmBid(): void
     {
@@ -236,6 +247,8 @@ final class ConfirmationScreenIntegration
      * AJAX handler for checking in a bid ticket via QR code scan.
      *
      * @return void
+     * @babok FR-301
+     * @requirement FR-301
      */
     public function ajaxCheckInBid(): void
     {

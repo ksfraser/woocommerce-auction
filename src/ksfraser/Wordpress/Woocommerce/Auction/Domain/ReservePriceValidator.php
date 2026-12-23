@@ -20,6 +20,14 @@ final class ReservePriceValidator
         $this->reservePrice = $reservePrice;
     }
 
+    /**
+     * Check if reserve price is met.
+     *
+     * @param float $currentBid Current bid amount
+     * @return bool True if reserve is met
+     * @babok FR-102
+     * @requirement FR-102
+     */
     public function is_reserve_met(float $currentBid): bool
     {
         return $currentBid >= $this->reservePrice;

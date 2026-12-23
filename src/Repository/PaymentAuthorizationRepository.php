@@ -50,6 +50,8 @@ use Yith\Auctions\Exceptions\RepositoryException;
  *
  * @package Yith\Auctions\Repository
  * @requirement REQ-ENTRY-FEE-PAYMENT-001: Payment authorization tracking
+ * @babok FR-103: Entry fees (payment authorization persistence)
+ * @babok BR-007: Entry fee/commission/automation (payment tracking)
  */
 class PaymentAuthorizationRepository
 {
@@ -81,6 +83,8 @@ class PaymentAuthorizationRepository
      * @param \wpdb $wpdb WordPress database object
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function __construct(\wpdb $wpdb = null)
     {
@@ -110,6 +114,8 @@ class PaymentAuthorizationRepository
      * @throws RepositoryException If storage fails
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function storePaymentMethod(
         int $user_id,
@@ -195,6 +201,8 @@ class PaymentAuthorizationRepository
      * @throws RepositoryException If storage fails
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function recordAuthorization(
         int $auction_id,
@@ -252,6 +260,8 @@ class PaymentAuthorizationRepository
      * @throws RepositoryException If update fails
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function updateAuthorizationStatus(
         string $authorization_id,
@@ -365,6 +375,8 @@ class PaymentAuthorizationRepository
      * @throws RepositoryException If insertion fails
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function scheduleRefund(
         string $auth_id,
@@ -441,6 +453,8 @@ class PaymentAuthorizationRepository
      * @return array[] Array of refund records
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function getPendingRefunds(int $limit = 50): array
     {
@@ -473,6 +487,8 @@ class PaymentAuthorizationRepository
      * @throws RepositoryException If update fails
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function updateRefundStatus(
         string $refund_id,
@@ -615,6 +631,8 @@ class PaymentAuthorizationRepository
      * @return int Number of records deleted
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function pruneOldRecords(int $days_old = 90): int
     {

@@ -28,36 +28,71 @@ final class SeatingType
         $this->type = $type;
     }
 
+    /**
+     * @return self
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public static function open(): self
     {
         return new self(self::OPEN);
     }
 
+    /**
+     * @return self
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public static function general(): self
     {
         return new self(self::GENERAL);
     }
 
+    /**
+     * @return self
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public static function assigned(): self
     {
         return new self(self::ASSIGNED);
     }
 
+    /**
+     * @return bool
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function isOpen(): bool
     {
         return $this->type === self::OPEN;
     }
 
+    /**
+     * @return bool
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function isGeneral(): bool
     {
         return $this->type === self::GENERAL;
     }
 
+    /**
+     * @return bool
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function isAssigned(): bool
     {
         return $this->type === self::ASSIGNED;
     }
 
+    /**
+     * @return string
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function __toString(): string
     {
         return $this->type;

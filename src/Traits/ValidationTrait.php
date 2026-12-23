@@ -10,6 +10,7 @@ namespace Yith\Auctions\Traits;
  *
  * @package Yith\Auctions\Traits
  * @requirement REQ-VALIDATION-001: Input validation and sanitization
+ * @babok NFR-001: Input validation (sanitization and validation rules)
  */
 trait ValidationTrait
 {
@@ -20,6 +21,7 @@ trait ValidationTrait
      * @param string $field Field name (for error message)
      * @throws \InvalidArgumentException If field is empty
      * @requirement REQ-VALIDATION-001
+     * @babok NFR-001
      */
     protected function validateRequired($value, string $field): void
     {
@@ -35,6 +37,7 @@ trait ValidationTrait
      * @param string $field Field name
      * @throws \InvalidArgumentException If not numeric
      * @requirement REQ-VALIDATION-001
+     * @babok NFR-001
      */
     protected function validateNumeric($value, string $field): void
     {
@@ -50,6 +53,7 @@ trait ValidationTrait
      * @param string $field Field name
      * @throws \InvalidArgumentException If not integer
      * @requirement REQ-VALIDATION-001
+     * @babok NFR-001
      */
     protected function validateInteger($value, string $field): void
     {
@@ -67,6 +71,7 @@ trait ValidationTrait
      * @param string  $field Field name
      * @throws \InvalidArgumentException If outside range
      * @requirement REQ-VALIDATION-001
+     * @babok NFR-001
      */
     protected function validateRange($value, $min, $max, string $field): void
     {
@@ -85,6 +90,7 @@ trait ValidationTrait
      * @param string $field  Field name
      * @throws \InvalidArgumentException If not in allowed list
      * @requirement REQ-VALIDATION-001
+     * @babok NFR-001
      */
     protected function validateEnum($value, array $allowed, string $field): void
     {
@@ -102,6 +108,7 @@ trait ValidationTrait
      * @param string $field Field name
      * @throws \InvalidArgumentException If not valid email
      * @requirement REQ-VALIDATION-001
+     * @babok NFR-001
      */
     protected function validateEmail(string $email, string $field = 'email'): void
     {
@@ -117,6 +124,7 @@ trait ValidationTrait
      * @param string $field Field name
      * @throws \InvalidArgumentException If not valid UUID
      * @requirement REQ-VALIDATION-001
+     * @babok NFR-001
      */
     protected function validateUUID(string $uuid, string $field = 'id'): void
     {
@@ -134,6 +142,7 @@ trait ValidationTrait
      * @param string $field     Field name
      * @throws \InvalidArgumentException If too many decimal places
      * @requirement REQ-VALIDATION-001
+     * @babok NFR-001
      */
     protected function validateDecimalPlaces(float $value, int $places, string $field): void
     {

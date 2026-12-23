@@ -7,6 +7,7 @@
  * 
  * @package WC\Auction\Database
  * @requirement REQ-QUEUE-DB-001 Database table structure initialization
+ * @babok NFR-001: Database layer (table initialization and migration)
  */
 
 namespace WC\Auction\Database;
@@ -97,12 +98,13 @@ class DatabaseSetup
 
     /**
      * Initialize database (create tables if needed)
-     * 
+     *
      * Safe to call multiple times - idempotent operation
-     * 
+     *
      * @return bool True if successful, false on error
      * @throws ConnectionException
      * @requirement REQ-QUEUE-DB-001 Database table structure initialization
+     * @babok NFR-001
      */
     public function initialize(): bool
     {
@@ -116,12 +118,13 @@ class DatabaseSetup
 
     /**
      * Run database migrations
-     * 
+     *
      * Checks schema version and applies necessary updates
-     * 
+     *
      * @return bool True if successful, false on error
      * @throws ConnectionException
      * @requirement REQ-QUEUE-DB-001 Database table structure initialization
+     * @babok NFR-001
      */
     public function migrate(): bool
     {
@@ -135,10 +138,12 @@ class DatabaseSetup
 
     /**
      * Get fully qualified table name
-     * 
+     *
      * Includes WordPress table prefix
-     * 
+     *
      * @return string Table name with prefix
+     * @babok NFR-001
+     * @requirement REQ-QUEUE-DB-001
      */
     public function getTableName(): string
     {
@@ -147,8 +152,10 @@ class DatabaseSetup
 
     /**
      * Get base table name (without prefix)
-     * 
+     *
      * @return string Base table name
+     * @babok NFR-001
+     * @requirement REQ-QUEUE-DB-001
      */
     public function getBaseTableName(): string
     {
@@ -157,8 +164,10 @@ class DatabaseSetup
 
     /**
      * Get WPDB instance
-     * 
+     *
      * @return \wpdb
+     * @babok NFR-001
+     * @requirement REQ-QUEUE-DB-001
      */
     public function getWpdb(): \wpdb
     {
@@ -167,10 +176,12 @@ class DatabaseSetup
 
     /**
      * Get migration handler
-     * 
+     *
      * Lazy-loads the migration instance
-     * 
+     *
      * @return Migration
+     * @babok NFR-001
+     * @requirement REQ-QUEUE-DB-001
      */
     public function getMigration(): Migration
     {
@@ -183,10 +194,12 @@ class DatabaseSetup
 
     /**
      * Check if database is ready for use
-     * 
+     *
      * Verifies that the queue table exists and is accessible
-     * 
+     *
      * @return bool True if ready, false otherwise
+     * @babok NFR-001
+     * @requirement REQ-QUEUE-DB-001
      */
     public function isReady(): bool
     {
@@ -200,12 +213,14 @@ class DatabaseSetup
 
     /**
      * Uninstall database (DROP table)
-     * 
+     *
      * DANGER: Permanently removes all queue data
      * Use only for plugin uninstallation
-     * 
+     *
      * @return bool True if dropped or didn't exist, false on error
      * @throws ConnectionException
+     * @babok NFR-001
+     * @requirement REQ-QUEUE-DB-001
      */
     public function uninstall(): bool
     {
@@ -218,10 +233,12 @@ class DatabaseSetup
 
     /**
      * Get database diagnostics
-     * 
+     *
      * Returns information useful for debugging
-     * 
+     *
      * @return array Diagnostic information
+     * @babok NFR-001
+     * @requirement REQ-QUEUE-DB-001
      */
     public function getDiagnostics(): array
     {

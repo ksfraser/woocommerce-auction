@@ -48,6 +48,8 @@ use Yith\Auctions\Exceptions\AuctionStateException;
  * @requirement REQ-SEALED-BID-STATE-MACHINE-001: State transition management
  * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: Immutable state history
  * @requirement REQ-SEALED-BID-WORKFLOW-001: Auction workflow coordination
+ * @babok FR-406: Auction state lifecycle management (UPCOMING → ACTIVE → ENDED → COMPLETED)
+ * @babok BR-003: Show auction state (state machine transitions)
  *
  * State Machine Diagram:
  *
@@ -170,6 +172,8 @@ class AuctionStateManager
      * @throws AuctionStateException If auction not found or state invalid
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001: Query current state
+     * @babok FR-406
+     * @babok BR-003
      */
     public function getCurrentState(int $auction_id): string
     {
@@ -215,6 +219,8 @@ class AuctionStateManager
      * @throws AuctionStateException If validation fails or transition fails
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001: First state transition
+     * @babok FR-406
+     * @babok BR-003
      */
     public function transitionToActiveBid(
         int $auction_id,
@@ -246,6 +252,8 @@ class AuctionStateManager
      * @throws AuctionStateException If validation fails or transition fails
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001: Sealed bid phase commencement
+     * @babok FR-406
+     * @babok BR-003
      */
     public function transitionToActiveSealed(
         int $auction_id,
@@ -277,6 +285,8 @@ class AuctionStateManager
      * @throws AuctionStateException If validation fails or transition fails
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001: Auction end state
+     * @babok FR-406
+     * @babok BR-003
      */
     public function transitionToEndedReveal(
         int $auction_id,
@@ -309,6 +319,8 @@ class AuctionStateManager
      * @throws AuctionStateException If validation fails or transition fails
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001: Auction completion
+     * @babok FR-406
+     * @babok BR-003
      */
     public function transitionToCompleted(
         int $auction_id,
@@ -332,6 +344,8 @@ class AuctionStateManager
      * @return bool True if transition is allowed
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001: Validate transitions
+     * @babok FR-406
+     * @babok BR-003
      */
     public function isValidTransition(string $from_state, string $to_state): bool
     {
@@ -356,6 +370,8 @@ class AuctionStateManager
      * @return string[] Array of valid state constants
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001: State enumeration
+     * @babok FR-406
+     * @babok BR-003
      */
     public static function getValidStates(): array
     {
@@ -379,6 +395,8 @@ class AuctionStateManager
      * @throws AuctionStateException If auction not found
      *
      * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: State change history
+     * @babok FR-406
+     * @babok BR-003
      */
     public function getStateHistory(int $auction_id): array
     {
@@ -399,6 +417,8 @@ class AuctionStateManager
      * @return bool True if state is terminal
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001: Terminal state check
+     * @babok FR-406
+     * @babok BR-003
      */
     public static function isTerminalState(string $state): bool
     {
@@ -413,6 +433,8 @@ class AuctionStateManager
      * @return bool True if bids can be submitted in this state
      *
      * @requirement REQ-SEALED-BID-WORKFLOW-001: Bid submission validation
+     * @babok FR-406
+     * @babok BR-003
      */
     public static function allowsBidSubmission(string $state): bool
     {
@@ -430,6 +452,8 @@ class AuctionStateManager
      * @return bool True if bids should be revealed in this state
      *
      * @requirement REQ-SEALED-BID-WORKFLOW-001: Reveal requirement check
+     * @babok FR-406
+     * @babok BR-003
      */
     public static function requiresReveal(string $state): bool
     {
@@ -452,6 +476,8 @@ class AuctionStateManager
      * @throws AuctionStateException If transition fails
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001: State transition core logic
+     * @babok FR-406
+     * @babok BR-003
      */
     private function transitionState(
         int $auction_id,

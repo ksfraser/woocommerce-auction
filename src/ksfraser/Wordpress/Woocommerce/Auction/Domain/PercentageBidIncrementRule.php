@@ -22,6 +22,11 @@ final class PercentageBidIncrementRule implements BidIncrementRule
     /** @var float */
     private static $epsilon = 0.001;
 
+    /**
+     * @param float $percentage
+     * @babok FR-101
+     * @requirement FR-101
+     */
     public function __construct(float $percentage)
     {
         if ($percentage < 0) {
@@ -31,6 +36,13 @@ final class PercentageBidIncrementRule implements BidIncrementRule
         $this->percentage = $percentage;
     }
 
+    /**
+     * @param float $currentBid
+     * @param float $proposedBid
+     * @return bool
+     * @babok FR-101
+     * @requirement FR-101
+     */
     public function isValidNextBid(float $currentBid, float $proposedBid): bool
     {
         if ($proposedBid <= $currentBid) {

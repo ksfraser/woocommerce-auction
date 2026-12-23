@@ -70,7 +70,7 @@ if ( !class_exists( 'YITH_WCACT_Bids' ) ) {
          *
          * @requirement REQ-001 Starting bid
          */
-        public function add_bid( $user_id, $auction_id, $bid, $date) {
+        public function add_bid( $user_id, $auction_id, $bid, $date, $quantity = 1, $max_bid = '' ) {
             global $wpdb;
 
             $wpdb->insert(
@@ -80,8 +80,10 @@ if ( !class_exists( 'YITH_WCACT_Bids' ) ) {
                     'auction_id' => absint( $auction_id ),
                     'bid'        => sanitize_text_field( $bid ),
                     'date'       => sanitize_text_field( $date ),
+                    'quantity'   => max(1, absint( $quantity ) ),
+                    'max_bid'    => '' === $max_bid ? '' : sanitize_text_field( $max_bid ),
                 ),
-                array( '%d', '%d', '%s', '%s' )
+                array( '%d', '%d', '%s', '%s', '%d', '%s' )
             );
         }
 
@@ -127,6 +129,26 @@ if ( !class_exists( 'YITH_WCACT_Bids' ) ) {
             $results = $wpdb->get_row( $query );
 
             return $results;
+        }
+
+        /**
+         * Highest proxy max bid for an auction, optionally excluding a user.
+         */
+        public function get_highest_proxy_max($product_id, $exclude_user_id = 0) {
+            global $wpdb;
+            if ($exclude_user_id) {
+                $query = $wpdb->prepare("SELECT * FROM {$this->table_name} WHERE auction_id = %d AND user_id <> %d AND max_bid <> '' ORDER BY CAST(max_bid AS decimal(50,5)) DESC, date ASC LIMIT 1", $product_id, absint($exclude_user_id));
+            } else {
+                $query = $wpdb->prepare("SELECT * FROM {$this->table_name} WHERE auction_id = %d AND max_bid <> '' ORDER BY CAST(max_bid AS decimal(50,5)) DESC, date ASC LIMIT 1", $product_id);
+            }
+            return $wpdb->get_row($query);
+        }
+
+        public function get_user_max_bid($user_id, $auction_id) {
+            global $wpdb;
+            $query = $wpdb->prepare("SELECT max_bid FROM {$this->table_name} WHERE user_id = %d AND auction_id = %d AND max_bid <> '' ORDER BY CAST(max_bid AS decimal(50,5)) DESC, date DESC LIMIT 1", absint($user_id), absint($auction_id));
+            $val = $wpdb->get_var($query);
+            return $val !== null && $val !== '' ? (float)$val : 0.0;
         }
 
         /**

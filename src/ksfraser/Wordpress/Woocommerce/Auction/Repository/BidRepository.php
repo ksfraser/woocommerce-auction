@@ -48,6 +48,7 @@ final class BidRepository
      * @return bool True on success.
      *
      * @requirement FR-004
+     * @babok FR-004
      */
     public function add_bid(int $userId, int $auctionId, string $bid, string $date): bool
     {
@@ -75,6 +76,7 @@ final class BidRepository
      * @return float|null The highest bid, or null when no bids exist.
      *
      * @requirement FR-004
+     * @babok FR-004
      */
     public function get_max_bid(int $productId): ?float
     {
@@ -108,6 +110,7 @@ final class BidRepository
      * @return array List of bid row objects.
      *
      * @requirement FR-004
+     * @babok FR-004
      */
     public function get_bids_auction(int $auctionId): array
     {
@@ -130,6 +133,7 @@ final class BidRepository
      * @return float|null The last bid amount, or null when the user has not bid.
      *
      * @requirement FR-004
+     * @babok FR-004
      */
     public function get_last_bid_user(int $userId, int $auctionId): ?float
     {
@@ -164,6 +168,7 @@ final class BidRepository
      * @return bool True when at least one row was deleted.
      *
      * @requirement FR-004
+     * @babok FR-004
      */
     public function reschedule_auction(int $auctionId): bool
     {

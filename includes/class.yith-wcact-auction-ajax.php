@@ -73,9 +73,7 @@ if ( !class_exists( 'YITH_WCACT_Auction_Ajax' ) ) {
         public function yith_wcact_add_bid()
         {
             $userid = get_current_user_id();
-
             $user_can_make_bid = apply_filters( 'yith_wcact_user_can_make_bid', true, $userid );
-
             if ( !$user_can_make_bid ) {
                 die();
             }
@@ -83,52 +81,88 @@ if ( !class_exists( 'YITH_WCACT_Auction_Ajax' ) ) {
             if ($userid && isset($_POST['bid']) && isset($_POST['product'])) {
                 $bid = floatval( sanitize_text_field( wp_unslash( $_POST['bid'] ) ) );
                 $product_id = absint( apply_filters( 'yith_wcact_auction_product_id', absint( $_POST['product'] ) ) );
+                $quantity = isset($_POST['quantity']) ? max(1, absint($_POST['quantity'])) : 1;
+                $max_bid = isset($_POST['max_bid']) && $_POST['max_bid'] !== '' ? floatval( sanitize_text_field( wp_unslash( $_POST['max_bid'] ) ) ) : $bid;
                 $date = date("Y-m-d H:i:s");
-
                 $product = wc_get_product($product_id);
+
+                $user_bid = array(
+                    'user_id' => $userid,
+                    'product_id' => $product_id,
+                    'bid' => $bid,
+                    'max_bid' => $max_bid,
+                    'quantity' => $quantity,
+                    'date' => $date,
+                    'url' => get_permalink($product_id),
+                    'bid_accepted' => false,
+                );
+
                 if ($product && $product->is_type('auction')) {
                     $bids = YITH_Auctions()->bids;
-                    $current_price = (float) $product->get_price();
                     $exist_auctions = $bids->get_max_bid($product_id);
-                    $last_bid_user = $bids->get_last_bid_user($userid, $product_id);
-
-                    // Get minimum bid (start price + increment enforcement)
                     $minimum_bid = $product->get_minimum_bid();
                     $bid_increment = $product->get_bid_increment();
+                    $max_qty = method_exists($product,'get_quantity') ? $product->get_quantity() : 1;
+                    $user_bid['minimum_bid'] = $minimum_bid;
+                    $user_bid['increment'] = $bid_increment;
+                    $user_bid['auction_type'] = method_exists($product,'get_auction_type') ? $product->get_auction_type() : 'english';
 
-                    $bid_accepted = false;
-
-                    if ($exist_auctions) {
-                        // Bid must be >= current price + increment
-                        $min_next = (float) $exist_auctions->bid + $bid_increment;
-                        if ($bid >= $min_next && !$last_bid_user) {
-                            $bids->add_bid($userid, $product_id, $bid, $date);
-                            $bid_accepted = true;
-                        } elseif ($last_bid_user && $bid >= $min_next && $bid > (float) $last_bid_user) {
-                            $bids->add_bid($userid, $product_id, $bid, $date);
-                            $bid_accepted = true;
-                        }
-                    } else {
-                        // First bid: must meet or exceed start price
-                        if ($bid >= $minimum_bid) {
-                            $bids->add_bid($userid, $product_id, $bid, $date);
-                            $bid_accepted = true;
-                        }
+                    if ($quantity > $max_qty) {
+                        $user_bid['message'] = sprintf(__('Quantity cannot exceed %d.', 'yith-auctions-for-woocommerce'), $max_qty);
+                        wp_send_json($user_bid);
                     }
 
-                    $user_bid = array(
-                        'user_id'      => $userid,
-                        'product_id'   => $product_id,
-                        'bid'          => $bid,
-                        'date'         => $date,
-                        'url'          => get_permalink($product_id),
-                        'bid_accepted' => $bid_accepted,
-                        'minimum_bid'  => $minimum_bid,
-                        'increment'    => $bid_increment,
-                    );
+                    if (method_exists($product,'is_dutch') && $product->is_dutch()) {
+                        $current_dutch = $product->get_current_dutch_price();
+                        $floor = $product->get_dutch_floor_price();
+                        $user_bid['current_price'] = $current_dutch;
+                        $user_bid['floor_price'] = $floor;
+                        // Dutch: bidder submits max bid; it wins immediately if >= current price (and >= floor when floor set)
+                        if ($max_bid >= $current_dutch && $current_dutch >= $floor) {
+                            $bids->add_bid($userid, $product_id, $current_dutch, $date, $quantity, $max_bid);
+                            $user_bid['bid_accepted'] = true;
+                            $user_bid['bid'] = $current_dutch;
+                            $user_bid['winning_price'] = $current_dutch;
+                            yit_save_prop($product, '_price', $current_dutch);
+                            yit_save_prop($product, '_yith_auction_closed_buy_now', 1);
+                            do_action('yith_wcact_dutch_auction_won', $product_id, $userid, $current_dutch, $max_bid, $quantity);
+                        } else {
+                            $user_bid['message'] = __('Max bid must meet the current Dutch price.', 'yith-auctions-for-woocommerce');
+                        }
+                    } else {
+                        // English ascending with proxy/max-bid support.
+                        if ($max_bid < $bid) { $max_bid = $bid; }
+                        $bid_accepted = false;
+                        $current_highest = $exist_auctions ? (float) $exist_auctions->bid : 0.0;
+                        $min_next = $exist_auctions ? $current_highest + $bid_increment : (float) $minimum_bid;
+                        $rival_proxy = $bids->get_highest_proxy_max($product_id, $userid);
 
-                    $actual_price = $product->get_current_bid();
-                    yit_save_prop($product,'_price', $actual_price);
+                        if ($rival_proxy && $rival_proxy->user_id != $userid && (float) $rival_proxy->max_bid >= $min_next) {
+                            // Existing rival has a higher standing proxy: auto-outbid up to their max.
+                            $auto_bid = min(max((float) $bid, $min_next), (float) $rival_proxy->max_bid);
+                            if ($auto_bid >= $min_next) {
+                                $bids->add_bid($userid, $product_id, $auto_bid, $date, $quantity, $max_bid);
+                                $bid_accepted = true;
+                                $user_bid['bid'] = $auto_bid;
+                                $user_bid['proxy_outbid'] = true;
+                            } else {
+                                $user_bid['message'] = sprintf(__('Outbid. Your max bid must be at least %s.', 'yith-auctions-for-woocommerce'), wc_price($min_next));
+                            }
+                        } elseif ($bid >= $min_next) {
+                            $bids->add_bid($userid, $product_id, $bid, $date, $quantity, $max_bid);
+                            $bid_accepted = true;
+                        } elseif ($max_bid >= $min_next) {
+                            $bids->add_bid($userid, $product_id, $min_next, $date, $quantity, $max_bid);
+                            $bid_accepted = true;
+                            $user_bid['bid'] = $min_next;
+                        } else {
+                            $user_bid['message'] = sprintf(__('Bid must be at least %s.', 'yith-auctions-for-woocommerce'), wc_price($min_next));
+                        }
+
+                        $user_bid['bid_accepted'] = $bid_accepted;
+                        $actual_price = $product->get_current_bid();
+                        yit_save_prop($product,'_price', $actual_price);
+                    }
                 }
                 wp_send_json($user_bid);
             }

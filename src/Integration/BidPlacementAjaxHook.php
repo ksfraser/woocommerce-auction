@@ -64,6 +64,8 @@ use Yith\Auctions\Traits\LoggerTrait;
  *
  * @package Yith\Auctions\Integration
  * @requirement REQ-ENTRY-FEE-PAYMENT-003: Bid placement hook integration
+ * @babok FR-003: AJAX bid placement/validation (payment hook integration)
+ * @babok BR-007: Entry fee/commission/automation (payment hook)
  */
 class BidPlacementAjaxHook
 {
@@ -80,6 +82,8 @@ class BidPlacementAjaxHook
      * @param BidPaymentIntegration $payment_integration Payment authorization layer
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-003
+     * @babok FR-003
+     * @babok BR-007
      */
     public function __construct(BidPaymentIntegration $payment_integration)
     {
@@ -93,6 +97,8 @@ class BidPlacementAjaxHook
      * Priority: 9 (before default priority 10, so payment happens before bid storage)
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-003
+     * @babok FR-003
+     * @babok BR-007
      */
     public function register(): void
     {
@@ -138,6 +144,8 @@ class BidPlacementAjaxHook
      * @throws PaymentException On payment authorization failure
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-003
+     * @babok FR-003
+     * @babok BR-007
      */
     public function authorizePaymentForBid(array $bid_data, int $user_id, int $product_id, float $bid_amount): array
     {
@@ -193,6 +201,8 @@ class BidPlacementAjaxHook
      * @return string Unique bid ID (UUID-like format)
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-003
+     * @babok FR-003
+     * @babok BR-007
      */
     private function generateBidId(int $user_id, int $product_id): string
     {

@@ -45,6 +45,16 @@ final class MultiItemAuction
     /** @var array<int, int> */
     private $remainingQty = [];
 
+    /**
+     * @param int $totalItems
+     * @param float $startingPrice
+     * @babok FR-300
+     * @babok FR-301
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-301
+     * @requirement FR-302
+     */
     public function __construct(int $totalItems, float $startingPrice)
     {
         if ($totalItems < 0) {
@@ -58,6 +68,16 @@ final class MultiItemAuction
         $this->startingPrice = $startingPrice;
     }
 
+    /**
+     * @param BidderBid $bid
+     * @return void
+     * @babok FR-300
+     * @babok FR-301
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-301
+     * @requirement FR-302
+     */
     public function addBidderBid(BidderBid $bid): void
     {
         if ($bid->maxQuantity() === 0) {
@@ -68,6 +88,15 @@ final class MultiItemAuction
         $this->remainingQty[$bid->userId()] = $bid->maxQuantity();
     }
 
+    /**
+     * @return MultiItemOutcome
+     * @babok FR-300
+     * @babok FR-301
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-301
+     * @requirement FR-302
+     */
     public function determineOutcome(): MultiItemOutcome
     {
         $winners = [];
@@ -135,11 +164,29 @@ final class MultiItemAuction
         );
     }
 
+    /**
+     * @return int
+     * @babok FR-300
+     * @babok FR-301
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-301
+     * @requirement FR-302
+     */
     public function totalItems(): int
     {
         return $this->totalItems;
     }
 
+    /**
+     * @return float
+     * @babok FR-300
+     * @babok FR-301
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-301
+     * @requirement FR-302
+     */
     public function startingPrice(): float
     {
         return $this->startingPrice;

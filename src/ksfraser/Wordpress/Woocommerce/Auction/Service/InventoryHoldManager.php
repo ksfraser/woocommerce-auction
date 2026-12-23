@@ -47,6 +47,7 @@ final class InventoryHoldManager
      * @param InventoryHoldPolicy|null $policy Hold policy (defaults to DefaultInventoryHoldPolicy)
      *
      * @requirement FR-304
+     * @babok FR-304
      */
     public function __construct(StockAdapter $stock, ?InventoryHoldPolicy $policy = null)
     {
@@ -67,6 +68,7 @@ final class InventoryHoldManager
      * @throws \LogicException if a hold is already active
      *
      * @requirement FR-304
+     * @babok FR-304
      */
     public function placeHold(StockType $stockType, int $quantity): void
     {
@@ -109,6 +111,7 @@ final class InventoryHoldManager
      * @return void
      *
      * @requirement FR-304
+     * @babok FR-304
      */
     public function commitHold(): void
     {
@@ -133,6 +136,7 @@ final class InventoryHoldManager
      * @return void
      *
      * @requirement FR-304
+     * @babok FR-304
      */
     public function releaseHold(): void
     {
@@ -155,6 +159,7 @@ final class InventoryHoldManager
      * @return bool
      *
      * @requirement FR-304
+     * @babok FR-304
      */
     public function isHolding(): bool
     {
@@ -167,6 +172,7 @@ final class InventoryHoldManager
      * @return int
      *
      * @requirement FR-304
+     * @babok FR-304
      */
     public function getHoldQuantity(): int
     {

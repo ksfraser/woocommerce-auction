@@ -44,6 +44,8 @@ use Yith\Auctions\Traits\RepositoryTrait;
  * @package Yith\Auctions\Repository
  * @requirement REQ-SEALED-BID-STATE-MACHINE-001: State storage and retrieval
  * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: Immutable state history
+ * @babok FR-406: Auction state persistence (state machine storage)
+ * @babok BR-003: Show auction state (state retrieval and history)
  *
  * Class Relationships:
  * AuctionStateRepository
@@ -73,6 +75,8 @@ class AuctionStateRepository
      * @param \wpdb $wpdb WordPress database
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001
+     * @babok FR-406
+     * @babok BR-003
      */
     public function __construct(\wpdb $wpdb)
     {
@@ -90,6 +94,8 @@ class AuctionStateRepository
      * @return string|null Current state or null if auction not found
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001: Query current state
+     * @babok FR-406
+     * @babok BR-003
      */
     public function getCurrentState(int $auction_id): ?string
     {
@@ -129,6 +135,8 @@ class AuctionStateRepository
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001: Persist state transitions
      * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: Record transition history
+     * @babok FR-406
+     * @babok BR-003
      */
     public function updateState(
         int $auction_id,
@@ -213,6 +221,8 @@ class AuctionStateRepository
      *     ]
      *
      * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: Retrieve state change history
+     * @babok FR-406
+     * @babok BR-003
      */
     public function getStateHistory(int $auction_id): array
     {
@@ -280,6 +290,8 @@ class AuctionStateRepository
      * @return int[] Array of auction IDs in the specified state
      *
      * @requirement REQ-SEALED-BID-WORKFLOW-001: Find auctions needing action
+     * @babok FR-406
+     * @babok BR-003
      */
     public function getAuctionsByState(string $state, int $limit = 0, int $offset = 0): array
     {
@@ -419,6 +431,8 @@ class AuctionStateRepository
      * @return bool True on success
      *
      * @requirement REQ-SEALED-BID-STATE-MACHINE-001: Initial state setup
+     * @babok FR-406
+     * @babok BR-003
      */
     public function initializeState(int $auction_id): bool
     {

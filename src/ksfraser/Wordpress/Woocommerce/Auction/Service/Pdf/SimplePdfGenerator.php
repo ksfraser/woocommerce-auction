@@ -37,12 +37,28 @@ final class SimplePdfGenerator implements PdfGenerator
     /** @var string */
     private $siteUrl;
 
+    /**
+     * @param string $siteName Site name for PDF header
+     * @param string $siteUrl  Site URL
+     * @babok FR-403
+     * @requirement FR-403
+     */
     public function __construct(string $siteName = 'WooCommerce Auction', string $siteUrl = '')
     {
         $this->siteName = $siteName;
         $this->siteUrl = $siteUrl;
     }
 
+    /**
+     * Generate a PDF e-ticket document.
+     *
+     * @param EventProduct $event   The auction event product
+     * @param Ticket       $ticket  The purchased ticket
+     * @param QrCode       $qrCode  The QR code image for the ticket barcode
+     * @return EticketPdf
+     * @babok FR-403
+     * @requirement FR-403
+     */
     public function generateEticketPdf(EventProduct $event, Ticket $ticket, QrCode $qrCode): EticketPdf
     {
         $pdf = new \TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);

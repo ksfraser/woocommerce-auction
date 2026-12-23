@@ -62,6 +62,8 @@ use Yith\Auctions\Exceptions\PaymentException;
  *
  * @package Yith\Auctions\Services\EntryFees
  * @requirement REQ-ENTRY-FEE-PAYMENT-001: Process scheduled refunds
+ * @babok FR-103: Entry fees (refund processing for outbid bidders)
+ * @babok BR-007: Entry fee/commission/automation (refund scheduling)
  *
  * Architecture:
  *
@@ -104,6 +106,8 @@ class RefundSchedulerService
      * @param callable|null                  $notification_helper Callback: function($user_id, $amount, $refund_id)
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function __construct(
         PaymentGatewayInterface $gateway,
@@ -144,6 +148,8 @@ class RefundSchedulerService
      *     ]
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Process scheduled refunds
+     * @babok FR-103
+     * @babok BR-007
      */
     public function processScheduledRefunds(): array
     {
@@ -232,6 +238,8 @@ class RefundSchedulerService
      * @return bool True if successful, false if failed (but not thrown)
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Process individual refund
+     * @babok FR-103
+     * @babok BR-007
      */
     private function processRefund(array $refund): bool
     {
@@ -339,6 +347,8 @@ class RefundSchedulerService
      * @param string $reason    Refund reason
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Notify bidders
+     * @babok FR-103
+     * @babok BR-007
      */
     private function notifyBidder(int $user_id, Money $amount, string $refund_id, string $reason): void
     {
@@ -383,6 +393,8 @@ class RefundSchedulerService
      *     ]
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Monitoring
+     * @babok FR-103
+     * @babok BR-007
      */
     public function getProcessingStats(): array
     {
@@ -416,6 +428,8 @@ class RefundSchedulerService
      * @throws \Exception If refund not found
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Manual retry
+     * @babok FR-103
+     * @babok BR-007
      */
     public function retryFailedRefund(string $refund_id): bool
     {
@@ -454,6 +468,8 @@ class RefundSchedulerService
      * @return int Number of records deleted
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Data retention
+     * @babok FR-103
+     * @babok BR-007
      */
     public function pruneRefundRecords(int $days_old = 90): int
     {

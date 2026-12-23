@@ -29,6 +29,8 @@ use Yith\Auctions\ValueObjects\Money;
  * @package Yith\Auctions\Repository
  * @requirement REQ-SEALED-BID-STORAGE-001: Encrypted bid storage
  * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: Immutable audit trail
+ * @babok FR-406: Sealed bid storage and revelation workflow
+ * @babok BR-002: Customers place bids (sealed bid persistence)
  *
  * Architecture:
  *
@@ -74,6 +76,8 @@ class SealedBidRepository
      *
      * @param \wpdb $wpdb WordPress database object
      * @requirement REQ-SEALED-BID-STORAGE-001
+     * @babok FR-406
+     * @babok BR-002
      */
     public function __construct(\wpdb $wpdb)
     {
@@ -94,6 +98,8 @@ class SealedBidRepository
      * @return string|false Sealed bid ID (UUID) or false on failure
      * @throws \InvalidArgumentException If inputs invalid
      * @requirement REQ-SEALED-BID-STORAGE-001
+     * @babok FR-406
+     * @babok BR-002
      */
     public function createSealedBid(
         int $auction_id,
@@ -160,6 +166,8 @@ class SealedBidRepository
      * @param string $sealed_bid_id Sealed bid UUID
      * @return array|null Sealed bid record or null if not found
      * @requirement REQ-SEALED-BID-STORAGE-001
+     * @babok FR-406
+     * @babok BR-002
      */
     public function getSealedBidById(string $sealed_bid_id): ?array
     {
@@ -185,6 +193,8 @@ class SealedBidRepository
      * @param string|null $status Filter by status (or null for all)
      * @return array Array of sealed bid records
      * @requirement REQ-SEALED-BID-STORAGE-001
+     * @babok FR-406
+     * @babok BR-002
      */
     public function getBidsForAuction(int $auction_id, ?string $status = null): array
     {
@@ -223,6 +233,8 @@ class SealedBidRepository
      * @param int $user_id User ID
      * @return array|null User's sealed bid or null if not found
      * @requirement REQ-SEALED-BID-STORAGE-001
+     * @babok FR-406
+     * @babok BR-002
      */
     public function getUserSealedBid(int $auction_id, int $user_id): ?array
     {
@@ -248,6 +260,8 @@ class SealedBidRepository
      * @param int $auction_id Auction ID
      * @return array Array of SUBMITTED sealed bids
      * @requirement REQ-SEALED-BID-STORAGE-001
+     * @babok FR-406
+     * @babok BR-002
      */
     public function getReadyForReveal(int $auction_id): array
     {
@@ -273,6 +287,8 @@ class SealedBidRepository
      * @return bool Success
      * @throws \InvalidArgumentException If status invalid
      * @requirement REQ-SEALED-BID-STORAGE-001
+     * @babok FR-406
+     * @babok BR-002
      */
     public function updateBidStatus(
         string $sealed_bid_id,
@@ -322,6 +338,8 @@ class SealedBidRepository
      * @param array  $metadata Additional event metadata
      * @return bool Success
      * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001
+     * @babok FR-406
+     * @babok BR-002
      */
     public function recordHistory(
         string $sealed_bid_id,
@@ -371,6 +389,8 @@ class SealedBidRepository
      * @param string $sealed_bid_id Sealed bid UUID
      * @return array Array of history events
      * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001
+     * @babok FR-406
+     * @babok BR-002
      */
     public function getHistory(string $sealed_bid_id): array
     {
@@ -401,6 +421,8 @@ class SealedBidRepository
      * @param int    $auction_id Auction ID
      * @return array Array of unrevealed bids
      * @requirement REQ-SEALED-BID-STORAGE-001
+     * @babok FR-406
+     * @babok BR-002
      */
     public function getUnrevealedBids(int $auction_id): array
     {
@@ -426,6 +448,8 @@ class SealedBidRepository
      * @param string $sealed_bid_id Sealed bid UUID
      * @return bool Success
      * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001
+     * @babok FR-406
+     * @babok BR-002
      */
     public function deleteSealedBid(string $sealed_bid_id): bool
     {
@@ -462,6 +486,8 @@ class SealedBidRepository
      * @param int $auction_id Auction ID
      * @return array Statistics by status
      * @requirement REQ-SEALED-BID-STORAGE-001
+     * @babok FR-406
+     * @babok BR-002
      */
     public function getAuctionStatistics(int $auction_id): array
     {

@@ -22,6 +22,8 @@ use Yith\Auctions\ValueObjects\Money;
  * @package Yith\Auctions\Services\AutoBidding
  * @requirement REQ-AUTO-BID-PROXY-001: Proxy bidding algorithm implementation
  * @requirement REQ-AUTO-BID-CONCURRENCY-001: Handle concurrent bid situations
+ * @babok FR-003: AJAX bid placement/validation (proxy bidding algorithm)
+ * @babok BR-002: Customers place bids (proxy bid calculation)
  *
  * Algorithm Overview:
  *
@@ -60,6 +62,7 @@ class ProxyBiddingEngine
      * @return Money|null Proxy bid amount, or null if auto-bidder lost
      * @throws \InvalidArgumentException If inputs invalid
      * @requirement REQ-AUTO-BID-PROXY-001
+     * @babok FR-003
      */
     public function calculateProxyBid(
         Money $auto_bid_maximum,
@@ -129,6 +132,7 @@ class ProxyBiddingEngine
      * @param Money $competing_bid The competing bid amount
      * @return bool True if proxy bid wins
      * @requirement REQ-AUTO-BID-PROXY-001
+     * @babok FR-003
      */
     public function doesProxyBidWin(Money $proxy_bid, Money $competing_bid): bool
     {
@@ -147,6 +151,7 @@ class ProxyBiddingEngine
      * @param callable $increment_calculator Callable to get increment
      * @return Money The actual winning bid amount
      * @requirement REQ-AUTO-BID-PROXY-001
+     * @babok FR-003
      */
     public function determineWinningBid(
         Money $auto_bid_maximum,
@@ -178,6 +183,7 @@ class ProxyBiddingEngine
      * @param string $auction_status Current auction status
      * @return bool True if should place proxy bid
      * @requirement REQ-AUTO-BID-PROXY-001
+     * @babok FR-003
      */
     public function shouldPlaceCounterBid(
         array $auto_bid,
@@ -218,6 +224,7 @@ class ProxyBiddingEngine
      * @param callable $increment_calculator Callable to get increment
      * @return array Simulation result with winner and winning bid
      * @requirement REQ-AUTO-BID-PROXY-001
+     * @babok FR-003
      */
     public function simulateBidding(
         Money $auto_bid_maximum,

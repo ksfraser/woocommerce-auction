@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ksfraser\Wordpress\Woocommerce\Auction\Domain\Event;
+
+/**
+ * Dutch auction engine: determines auction outcome at any point in time.
+ *
+ * Auction logic:
+ *   1. Current price = startPrice - floor((now - startTime) / interval) * decrementAmount
+   *    Price never goes below floorPrice
+ *  2. Sort bidders by maxBid DESC, then placedAt ASC (first at price wins ties)
+   3. First bidder whose maxBid >= currentPrice wins at currentPrice
+   4. If price <= floorPrice and no winner, auction ends unsold
+   5. Otherwise auction is still ongoing
+ *
+ * @requirement FR-406
+ * @babok FR-406
+ */
+ * Class Relationships:
+ *   DutchAuctionEngine --uses--> DutchAuction
+ *   DutchAuctionEngine --uses--> DutchBid[]
+ *   DutchAuctionEngine --creates--> DutchAuctionOutcome
+ */
+final class DutchAuctionEngine
+{
+    public function determineOutcome(DutchAuction $auction, array $bids, \DateTimeInterface $now): DutchAuctionOutcome
+    {
+        // Sort bidders: highest maxBid first, then placedAt ASC (first at price wins ties)
+        usort($bids, function (DutchBid $a, DutchBid $b): int {
+            if ($a->maxBid() !== $b->maxBid()) {
+                return $b->maxBid() <=> $a->maxBid(); // DESC by maxBid
+            }
+            return $a->placedAt() <=> $b->placedAt(); // ASC by placedAt
+        });
+
+        // Find first bidder whose maxBid >= currentPrice
+        foreach ($bids as $bid) {
+            if ($bid->maxBid() >= $currentPrice) {
+                return DutchAuctionOutcome::won(
+                    winnerUserId: $bid->userId(),
+                    winningBid: $currentPrice,
+                    currentPrice: $currentPrice,
+                    reserveMet: true
+                );
+            }
+        }
+
+        // No bidder\smaxbidcurrentprice

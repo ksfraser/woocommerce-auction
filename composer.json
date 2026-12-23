@@ -16,7 +16,8 @@
     "phpunit/phpunit": "^9.6",
     "yoast/phpunit-polyfills": "^2.0",
     "ksfraser/mock-wordpress": "dev-main as 1.0.0",
-    "ksfraser/mock-woocommerce": "dev-main"
+    "ksfraser/mock-woocommerce": "dev-main",
+    "mockery/mockery": "^1.6"
   },
   "autoload": {
     "psr-4": {

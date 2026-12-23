@@ -39,6 +39,10 @@
  * @package YITHEA\Integration
  * @covers-requirement REQ-024-entry-fee-capture-on-auction-win
  * @covers-requirement REQ-025-refund-scheduling-on-outbid
+ * @babok FR-105: Post-auction automation/notifications (outcome hook)
+ * @babok BR-007: Entry fee/commission/automation (auction completion hook)
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
  */
 
 namespace YITHEA\Integration;
@@ -106,6 +110,11 @@ class AuctionOutcomeHook {
      * REQ-024: Captures entry fees automatically when auction ends
      * REQ-025: Schedules refunds for outbid bidders
      *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
+     *
      * @internal Called during plugin initialization
      */
     public function register(): void {
@@ -136,6 +145,11 @@ class AuctionOutcomeHook {
      * @return void
      *
      * @internal Called on wp_loaded action
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
      */
     public function checkCompletedAuctions(): void {
         try {
@@ -204,6 +218,11 @@ class AuctionOutcomeHook {
      * @throws Exception If processAuctionOutcome fails
      *
      * @internal Called by checkCompletedAuctions()
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
      */
     private function processAuctionOutcome(int $auction_id): void {
         $this->log('info', 'Processing auction outcome', ['auction_id' => $auction_id]);
@@ -272,6 +291,11 @@ class AuctionOutcomeHook {
      * @return array Array of product IDs (auction IDs)
      *
      * @internal Used by checkCompletedAuctions()
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
      */
     private function getCompletedAuctionsNeedingProcessing(): array {
         $current_time = time();
@@ -314,6 +338,11 @@ class AuctionOutcomeHook {
      * ]
      *
      * @internal Used by admin dashboard widgets
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
      */
     public function getAuditTrail(int $limit = 100): array {
         $query = $this->wpdb->prepare(
@@ -345,6 +374,11 @@ class AuctionOutcomeHook {
      * ]
      *
      * @internal Called from admin action handler
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
      */
     public function manuallyProcessOutcome(int $auction_id): array {
         try {

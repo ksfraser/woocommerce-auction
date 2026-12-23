@@ -21,6 +21,8 @@ use Yith\Auctions\ValueObjects\AutoBidStatus;
  * @package Yith\Auctions\Services\AutoBidding
  * @requirement REQ-AUTO-BID-SERVICE-001: Auto-bid service orchestration
  * @requirement REQ-AUTO-BID-QUEUE-001: Integration with BidQueue for async processing
+ * @babok FR-003: AJAX bid placement/validation (auto-bid counter-bids)
+ * @babok BR-002: Customers place bids (auto-bid lifecycle)
  *
  * Architecture:
  *
@@ -64,6 +66,7 @@ class AutoBidService
      * @param ProxyBiddingEngine $engine Proxy bidding engine
      * @param callable $increment_calculator Callable to calculate bid increment
      * @requirement REQ-AUTO-BID-SERVICE-001
+     * @babok FR-003
      */
     public function __construct(
         AutoBidRepository $repository,
@@ -90,6 +93,7 @@ class AutoBidService
      * @throws \InvalidArgumentException If inputs invalid
      * @throws \RuntimeException If creation fails
      * @requirement REQ-AUTO-BID-SERVICE-001
+     * @babok FR-003
      */
     public function setAutoBid(int $auction_id, int $user_id, float $maximum_bid): string
     {
@@ -145,6 +149,7 @@ class AutoBidService
      * @return bool Success
      * @throws \InvalidArgumentException If auto-bid not found
      * @requirement REQ-AUTO-BID-SERVICE-001
+     * @babok FR-003
      */
     public function cancelAutoBid(string $auto_bid_id): bool
     {
@@ -185,6 +190,7 @@ class AutoBidService
      * @return bool Success
      * @throws \InvalidArgumentException If inputs invalid
      * @requirement REQ-AUTO-BID-SERVICE-001
+     * @babok FR-003
      */
     public function updateMaximum(string $auto_bid_id, float $new_maximum): bool
     {
@@ -238,6 +244,7 @@ class AutoBidService
      * @return bool True if counter-bid was queued
      * @requirement REQ-AUTO-BID-SERVICE-001
      * @requirement REQ-AUTO-BID-QUEUE-001
+     * @babok FR-003
      */
     public function processOutbid(int $auction_id, array $new_bid, string $auction_status): bool
     {
@@ -350,6 +357,7 @@ class AutoBidService
      * @param string $auto_bid_id Auto-bid ID
      * @return array|null Auto-bid data
      * @requirement REQ-AUTO-BID-SERVICE-001
+     * @babok FR-003
      */
     public function getAutoBid(string $auto_bid_id): ?array
     {
@@ -363,6 +371,7 @@ class AutoBidService
      * @param array $statuses Statuses to filter (default: all)
      * @return array Array of user's auto-bids
      * @requirement REQ-AUTO-BID-SERVICE-001
+     * @babok FR-003
      */
     public function getUserAutoBids(int $user_id, array $statuses = []): array
     {
@@ -376,6 +385,7 @@ class AutoBidService
      * @param int $limit Number of events to return
      * @return array History events
      * @requirement REQ-AUTO-BID-SERVICE-001
+     * @babok FR-003
      */
     public function getHistory(string $auto_bid_id, int $limit = 50): array
     {

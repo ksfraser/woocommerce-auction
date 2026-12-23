@@ -20,6 +20,15 @@ final class AuctionOutcomeDeterminer
         $this->reservePrice = $reservePrice;
     }
 
+    /**
+     * Determine auction outcome from bids.
+     *
+     * @param array  $bids       Array of bid data
+     * @param bool   $auctionEnded Whether auction has ended
+     * @return AuctionOutcome The auction outcome
+     * @babok FR-105
+     * @requirement FR-105
+     */
     public function determine(array $bids, bool $auctionEnded): AuctionOutcome
     {
         if (! $auctionEnded) {

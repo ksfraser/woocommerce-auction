@@ -14,6 +14,8 @@ use Yith\Auctions\Traits\LoggerTrait;
  * @package Yith\Auctions\Repository
  * @requirement REQ-AUTO-BID-REPOSITORY-001: Auto-bid data persistence
  * @requirement REQ-AUTO-BID-QUERY-001: Optimized queries for auto-bid lookups
+ * @babok FR-003: AJAX bid placement/validation (auto-bid data access)
+ * @babok BR-002: Customers place bids (auto-bid persistence)
  */
 class AutoBidRepository
 {
@@ -30,6 +32,8 @@ class AutoBidRepository
      *
      * @param \wpdb $wpdb WordPress database object
      * @requirement REQ-AUTO-BID-REPOSITORY-001
+     * @babok FR-003
+     * @babok BR-002
      */
     public function __construct(\wpdb $wpdb)
     {
@@ -42,6 +46,8 @@ class AutoBidRepository
      * @param string $auto_bid_id UUID of auto-bid
      * @return array|null Auto-bid data or null if not found
      * @requirement REQ-AUTO-BID-REPOSITORY-001
+     * @babok FR-003
+     * @babok BR-002
      */
     public function getById(string $auto_bid_id): ?array
     {
@@ -58,6 +64,8 @@ class AutoBidRepository
      * @param int $user_id User ID
      * @return array|null Auto-bid data or null
      * @requirement REQ-AUTO-BID-REPOSITORY-001
+     * @babok FR-003
+     * @babok BR-002
      */
     public function getActiveForAuctionUser(int $auction_id, int $user_id): ?array
     {
@@ -77,6 +85,8 @@ class AutoBidRepository
      * @return array Array of auto-bids
      * @requirement REQ-AUTO-BID-REPOSITORY-001
      * @requirement REQ-AUTO-BID-QUERY-001
+     * @babok FR-003
+     * @babok BR-002
      */
     public function getActiveForAuction(int $auction_id): array
     {
@@ -95,6 +105,8 @@ class AutoBidRepository
      * @param array $statuses Statuses to filter by
      * @return array Array of auto-bids
      * @requirement REQ-AUTO-BID-REPOSITORY-001
+     * @babok FR-003
+     * @babok BR-002
      */
     public function getForUser(int $user_id, array $statuses = []): array
     {
@@ -119,6 +131,8 @@ class AutoBidRepository
      * @return string Auto-bid ID on success
      * @throws \RuntimeException On failure
      * @requirement REQ-AUTO-BID-REPOSITORY-001
+     * @babok FR-003
+     * @babok BR-002
      */
     public function create(array $data): string
     {
@@ -157,6 +171,8 @@ class AutoBidRepository
      * @param array  $data Data to update
      * @return bool Success
      * @requirement REQ-AUTO-BID-REPOSITORY-001
+     * @babok FR-003
+     * @babok BR-002
      */
     public function update(string $auto_bid_id, array $data): bool
     {
@@ -186,6 +202,8 @@ class AutoBidRepository
      * @param string $auto_bid_id Auto-bid ID
      * @return bool Success
      * @requirement REQ-AUTO-BID-REPOSITORY-001
+     * @babok FR-003
+     * @babok BR-002
      */
     public function delete(string $auto_bid_id): bool
     {
@@ -204,6 +222,8 @@ class AutoBidRepository
      * @param array $history_data History event data
      * @return string History event ID
      * @requirement REQ-AUTO-BID-REPOSITORY-001
+     * @babok FR-003
+     * @babok BR-002
      */
     public function recordHistory(array $history_data): string
     {
@@ -241,6 +261,8 @@ class AutoBidRepository
      * @param int $limit Number of records to return
      * @return array History events
      * @requirement REQ-AUTO-BID-REPOSITORY-001
+     * @babok FR-003
+     * @babok BR-002
      */
     public function getHistory(string $auto_bid_id, int $limit = 50): array
     {

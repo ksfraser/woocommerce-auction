@@ -20,6 +20,14 @@ final class StartingPriceProvider
         $this->startingPrice = $startingPrice;
     }
 
+    /**
+     * Get the configured starting price.
+     *
+     * @param object $product Auction product
+     * @return float Starting price amount
+     * @babok FR-100
+     * @requirement FR-100
+     */
     public function get_starting_price(object $product): float
     {
         return $this->startingPrice;

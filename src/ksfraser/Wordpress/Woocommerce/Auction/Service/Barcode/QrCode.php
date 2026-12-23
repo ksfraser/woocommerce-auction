@@ -38,26 +38,64 @@ final class QrCode
         $this->height = $height;
     }
 
+    /**
+     * Create a QR code value object.
+     *
+     * @param string $svg    SVG markup
+     * @param int    $width  Width in pixels
+     * @param int    $height Height in pixels
+     * @return self
+     * @babok FR-402
+     * @requirement FR-402
+     */
     public static function create(string $svg, int $width, int $height): self
     {
         return new self($svg, $width, $height);
     }
 
+    /**
+     * Get QR code SVG markup.
+     *
+     * @return string
+     * @babok FR-402
+     * @requirement FR-402
+     */
     public function svg(): string
     {
         return $this->svg;
     }
 
+    /**
+     * Get QR code width in pixels.
+     *
+     * @return int
+     * @babok FR-402
+     * @requirement FR-402
+     */
     public function width(): int
     {
         return $this->width;
     }
 
+    /**
+     * Get QR code height in pixels.
+     *
+     * @return int
+     * @babok FR-402
+     * @requirement FR-402
+     */
     public function height(): int
     {
         return $this->height;
     }
 
+    /**
+     * Get QR code as data URI for embedding in HTML/PDF.
+     *
+     * @return string
+     * @babok FR-402
+     * @requirement FR-402
+     */
     public function dataUri(): string
     {
         return 'data:image/svg+xml;base64,' . base64_encode($this->svg);

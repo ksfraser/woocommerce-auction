@@ -10,6 +10,7 @@ namespace Yith\Auctions\ValueObjects;
  *
  * @package Yith\Auctions\ValueObjects
  * @requirement REQ-DOMAIN-AUCTION-STATUS-001: Typed auction status enum
+ * @babok NFR-001: Value objects (auction status enum)
  */
 final class AuctionStatus
 {
@@ -55,6 +56,7 @@ final class AuctionStatus
      * @param string $status Status to verify
      * @return bool True if valid
      * @requirement REQ-DOMAIN-AUCTION-STATUS-001
+     * @babok NFR-001
      */
     public static function isValid(string $status): bool
     {
@@ -67,6 +69,7 @@ final class AuctionStatus
      * @param string $status Status to check
      * @return bool True if terminal
      * @requirement REQ-DOMAIN-AUCTION-STATUS-001
+     * @babok NFR-001
      */
     public static function isTerminal(string $status): bool
     {
@@ -79,6 +82,7 @@ final class AuctionStatus
      * @param string $status Status to check
      * @return bool True if bidding allowed
      * @requirement REQ-DOMAIN-AUCTION-STATUS-001
+     * @babok NFR-001
      */
     public static function isBiddingAllowed(string $status): bool
     {

@@ -25,6 +25,9 @@ use Yith\Auctions\Traits\ValidationTrait;
  * @requirement REQ-ENTRY-FEE-STORAGE-001: Entry fee storage
  * @requirement REQ-COMMISSION-STORAGE-001: Commission storage
  * @requirement REQ-FEE-AUDIT-TRAIL-001: Fee audit trail
+ * @babok FR-103: Entry fees (storage of entry fee records)
+ * @babok FR-104: Commission (storage of commission records)
+ * @babok BR-007: Entry fee/commission/automation (fee persistence)
  *
  * Architecture:
  *
@@ -78,6 +81,9 @@ class EntryFeeRepository
      *
      * @param \wpdb $wpdb WordPress database object
      * @requirement REQ-ENTRY-FEE-STORAGE-001
+     * @babok FR-103
+     * @babok FR-104
+     * @babok BR-007
      */
     public function __construct(\wpdb $wpdb)
     {
@@ -96,6 +102,8 @@ class EntryFeeRepository
      * @param string $status Payment status (PENDING, COMPLETED, FAILED, REFUNDED)
      * @return string|false Entry fee record ID (UUID) or false
      * @requirement REQ-ENTRY-FEE-STORAGE-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function recordEntryFee(
         int $auction_id,
@@ -152,6 +160,8 @@ class EntryFeeRepository
      * @param string $new_status New status
      * @return bool Success
      * @requirement REQ-ENTRY-FEE-STORAGE-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function updateEntryFeeStatus(string $entry_fee_id, string $new_status): bool
     {
@@ -193,6 +203,8 @@ class EntryFeeRepository
      * @param string $entry_fee_id Entry fee UUID
      * @return array|null Record or null if not found
      * @requirement REQ-ENTRY-FEE-STORAGE-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function getEntryFee(string $entry_fee_id): ?array
     {
@@ -211,6 +223,8 @@ class EntryFeeRepository
      * @param int $bidder_id Bidder ID
      * @return array|null Entry fee record or null
      * @requirement REQ-ENTRY-FEE-STORAGE-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function getBidderEntryFee(int $auction_id, int $bidder_id): ?array
     {
@@ -237,6 +251,8 @@ class EntryFeeRepository
      * @param string $status Commission status
      * @return string|false Commission record ID (UUID) or false
      * @requirement REQ-COMMISSION-STORAGE-001
+     * @babok FR-104
+     * @babok BR-007
      */
     public function recordCommission(
         int $auction_id,
@@ -297,6 +313,8 @@ class EntryFeeRepository
      * @param string $new_status New status
      * @return bool Success
      * @requirement REQ-COMMISSION-STORAGE-001
+     * @babok FR-104
+     * @babok BR-007
      */
     public function updateCommissionStatus(string $commission_id, string $new_status): bool
     {
@@ -327,6 +345,8 @@ class EntryFeeRepository
      * @param string $commission_id Commission UUID
      * @return array|null Record or null if not found
      * @requirement REQ-COMMISSION-STORAGE-001
+     * @babok FR-104
+     * @babok BR-007
      */
     public function getCommission(string $commission_id): ?array
     {
@@ -345,6 +365,8 @@ class EntryFeeRepository
      * @param string|null $status Filter by status
      * @return array Array of commission records
      * @requirement REQ-COMMISSION-STORAGE-001
+     * @babok FR-104
+     * @babok BR-007
      */
     public function getAuctionCommissions(int $auction_id, ?string $status = null): array
     {
@@ -379,6 +401,9 @@ class EntryFeeRepository
      * @param string $description Human-readable description
      * @return bool Success
      * @requirement REQ-FEE-AUDIT-TRAIL-001
+     * @babok FR-103
+     * @babok FR-104
+     * @babok BR-007
      */
     public function recordTransaction(
         string $type,
@@ -413,6 +438,8 @@ class EntryFeeRepository
      * @param int $auction_id Auction ID
      * @return array Statistics by status
      * @requirement REQ-ENTRY-FEE-STORAGE-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function getEntryFeeStatistics(int $auction_id): array
     {

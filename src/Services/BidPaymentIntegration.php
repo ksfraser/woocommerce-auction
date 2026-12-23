@@ -79,6 +79,8 @@ class BidPaymentIntegration
      * @param CommissionCalculator           $calculator Entry fee calculator
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-002
+     * @babok FR-103
+     * @babok BR-007
      */
     public function __construct(
         PaymentGatewayInterface $gateway,
@@ -123,6 +125,8 @@ class BidPaymentIntegration
      * @throws \InvalidArgumentException        On invalid input
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-002
+     * @babok FR-103
+     * @babok BR-007
      */
     public function authorizePaymentForBid(
         int $auction_id,
@@ -242,6 +246,8 @@ class BidPaymentIntegration
      * @return string User-facing error message
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-002
+     * @babok FR-103
+     * @babok BR-007
      */
     public function getErrorMessage(PaymentException $exception): string
     {
@@ -270,6 +276,8 @@ class BidPaymentIntegration
      * @return bool True if entry fees enabled
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-002
+     * @babok FR-103
+     * @babok BR-007
      */
     private function isEntryFeeEnabled(int $auction_id): bool
     {
@@ -300,6 +308,8 @@ class BidPaymentIntegration
      *     or null if no payment method
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-002
+     * @babok FR-103
+     * @babok BR-007
      */
     private function getBidderPaymentMethod(int $bidder_id): ?array
     {
@@ -342,6 +352,8 @@ class BidPaymentIntegration
      * @return string Idempotency key (deterministic hash)
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-002
+     * @babok FR-103
+     * @babok BR-007
      */
     private function generateIdempotencyKey(int $bidder_id, int $auction_id, string $bid_id): string
     {

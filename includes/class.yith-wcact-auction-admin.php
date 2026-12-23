@@ -411,6 +411,30 @@ if ( !class_exists( 'YITH_Auction_Admin' ) ) {
                     yit_save_prop( $auction_product, '_yith_auction_reserve_price', $reserve_price );
                 }
 
+                $auction_type = isset($_POST['_yith_auction_type']) ? sanitize_key(wp_unslash($_POST['_yith_auction_type'])) : 'english';
+                if (!in_array($auction_type, array('english','dutch'), true)) { $auction_type = 'english'; }
+                yit_save_prop($auction_product, '_yith_auction_type', $auction_type);
+
+                $quantity = isset($_POST['_yith_auction_quantity']) ? max(1, absint($_POST['_yith_auction_quantity'])) : 1;
+                yit_save_prop($auction_product, '_yith_auction_quantity', $quantity);
+
+                $strategy = isset($_POST['_yith_auction_increment_strategy']) ? sanitize_key(wp_unslash($_POST['_yith_auction_increment_strategy'])) : 'banded';
+                if (!in_array($strategy, array('banded','fixed','percentage'), true)) { $strategy = 'banded'; }
+                yit_save_prop($auction_product, '_yith_auction_increment_strategy', $strategy);
+
+                if (isset($_POST['_yith_auction_fixed_increment'])) {
+                    yit_save_prop($auction_product, '_yith_auction_fixed_increment', max(0.01, floatval(wp_unslash($_POST['_yith_auction_fixed_increment']))));
+                }
+                if (isset($_POST['_yith_auction_percentage_increment'])) {
+                    yit_save_prop($auction_product, '_yith_auction_percentage_increment', max(0.01, floatval(wp_unslash($_POST['_yith_auction_percentage_increment']))));
+                }
+                if (isset($_POST['_yith_auction_dutch_decrement'])) {
+                    yit_save_prop($auction_product, '_yith_auction_dutch_decrement', max(0.01, floatval(wp_unslash($_POST['_yith_auction_dutch_decrement']))));
+                }
+                if (isset($_POST['_yith_auction_dutch_interval'])) {
+                    yit_save_prop($auction_product, '_yith_auction_dutch_interval', max(1, absint($_POST['_yith_auction_dutch_interval'])));
+                }
+
                 // Save bid increment use_global checkbox
                 $use_global = isset( $_POST['_yith_auction_bid_increment_use_global'] ) ? 'yes' : 'no';
                 update_post_meta( $post_id, '_yith_auction_bid_increment_use_global', $use_global );

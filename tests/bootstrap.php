@@ -479,6 +479,31 @@ if ( ! function_exists( 'wp_unslash' ) ) {
     }
 }
 
+
+if ( ! function_exists( 'esc_attr' ) ) {
+    function esc_attr( $text ) {
+        return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
+    }
+}
+
+if ( ! function_exists( 'esc_attr__' ) ) {
+    function esc_attr__( $text, $domain = 'default' ) {
+        return esc_attr( $text );
+    }
+}
+
+if ( ! function_exists( 'esc_attr_e' ) ) {
+    function esc_attr_e( $text, $domain = 'default' ) {
+        echo esc_attr( $text );
+    }
+}
+
+if ( ! function_exists( 'current_time' ) ) {
+    function current_time( $type = 'mysql', $gmt = 0 ) {
+        return date( $type === 'timestamp' ? 'U' : 'Y-m-d H:i:s' );
+    }
+}
+
 if ( ! function_exists( 'esc_html' ) ) {
     function esc_html( $text ) {
         return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' );
@@ -490,6 +515,13 @@ if ( ! function_exists( '__' ) ) {
         return $text;
     }
 }
+
+if ( ! function_exists( '_e' ) ) {
+    function _e( $text, $domain = 'default' ) {
+        echo $text;
+    }
+}
+
 
 if ( ! function_exists( 'esc_html__' ) ) {
     function esc_html__( $text, $domain = 'default' ) {

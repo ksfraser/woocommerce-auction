@@ -64,6 +64,11 @@
  * @covers-requirement REQ-028-cron-registration-setup
  * @covers-requirement REQ-029-hourly-refund-processing
  * @covers-requirement REQ-030-refund-completion-notifications
+ * @babok FR-103: Entry fees (cron-based refund scheduling)
+ * @babok BR-007: Entry fee/commission/automation (refund cron)
+     * @requirement REQ-028-cron-registration-setup
+     * @requirement REQ-029-hourly-refund-processing
+     * @requirement REQ-030-refund-completion-notifications
  */
 
 namespace YITHEA\Integration;
@@ -154,6 +159,12 @@ class RefundSchedulerCronIntegration {
      *
      * REQ-028: Cron hooks registered on plugin initialization
      *
+     * @babok FR-103
+     * @babok BR-007
+     * @requirement REQ-028-cron-registration-setup
+     * @requirement REQ-029-hourly-refund-processing
+     * @requirement REQ-030-refund-completion-notifications
+     *
      * @internal Called during plugin setup
      */
     public function register(): void {
@@ -228,6 +239,12 @@ class RefundSchedulerCronIntegration {
      *
      * REQ-029: Refunds processed automatically every hour
      * REQ-030: Notifications sent after refund completion
+     *
+     * @babok FR-103
+     * @babok BR-007
+     * @requirement REQ-028-cron-registration-setup
+     * @requirement REQ-029-hourly-refund-processing
+     * @requirement REQ-030-refund-completion-notifications
      *
      * @internal Action handler for wc_auction_process_refunds hook
      */
@@ -368,6 +385,12 @@ class RefundSchedulerCronIntegration {
      * }
      *
      * @internal Used by admin dashboard
+     *
+     * @babok FR-103
+     * @babok BR-007
+     * @requirement REQ-028-cron-registration-setup
+     * @requirement REQ-029-hourly-refund-processing
+     * @requirement REQ-030-refund-completion-notifications
      */
     public function getStatus(): array {
         $timestamp = wp_next_scheduled(self::CRON_HOOK);
@@ -402,6 +425,12 @@ class RefundSchedulerCronIntegration {
      * ]
      *
      * @internal Used by admin dashboard widgets
+     *
+     * @babok FR-103
+     * @babok BR-007
+     * @requirement REQ-028-cron-registration-setup
+     * @requirement REQ-029-hourly-refund-processing
+     * @requirement REQ-030-refund-completion-notifications
      */
     public function getStatistics(): array {
         return $this->refund_scheduler->getProcessingStats();
@@ -429,6 +458,12 @@ class RefundSchedulerCronIntegration {
      * }
      *
      * @internal Called from admin action handler
+     *
+     * @babok FR-103
+     * @babok BR-007
+     * @requirement REQ-028-cron-registration-setup
+     * @requirement REQ-029-hourly-refund-processing
+     * @requirement REQ-030-refund-completion-notifications
      */
     public function manuallyTriggerProcessing(): array {
         try {
@@ -553,6 +588,12 @@ class RefundSchedulerCronIntegration {
      * }
      *
      * @internal Called from admin action handler
+     *
+     * @babok FR-103
+     * @babok BR-007
+     * @requirement REQ-028-cron-registration-setup
+     * @requirement REQ-029-hourly-refund-processing
+     * @requirement REQ-030-refund-completion-notifications
      */
     public function retryFailedRefund(int $refund_schedule_id): array {
         try {

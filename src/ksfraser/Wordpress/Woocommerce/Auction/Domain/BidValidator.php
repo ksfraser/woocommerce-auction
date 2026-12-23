@@ -22,6 +22,17 @@ final class BidValidator
         $this->rule = $rule;
     }
 
+    /**
+     * Validate bid against current price and optional increment rules.
+     *
+     * @param float $bid        Bid amount
+     * @param float $currentBid Current auction bid
+     * @return bool True if bid is valid
+     * @babok FR-003
+     * @babok FR-101
+     * @requirement FR-003
+     * @requirement FR-101
+     */
     public function isValid(float $bid, float $currentBid): bool
     {
         if ($bid <= $currentBid) {

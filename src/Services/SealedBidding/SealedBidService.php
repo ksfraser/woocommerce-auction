@@ -36,6 +36,8 @@ use Yith\Auctions\Traits\ValidationTrait;
  * @requirement REQ-SEALED-BID-SERVICE-001: Core orchestration layer
  * @requirement REQ-SEALED-BID-ENCRYPTION-001: Bid encryption/decryption
  * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: Immutable history
+ * @babok FR-406: Dutch auction (reverse, per-item escalating, eBay-style max proxy bid, floor price)
+ * @babok BR-002: Customers place bids (sealed bid submission)
  *
  * Architecture:
  *
@@ -128,6 +130,7 @@ class SealedBidService
      * @throws \InvalidArgumentException If inputs invalid
      * @throws \RuntimeException If encryption fails
      * @requirement REQ-SEALED-BID-SERVICE-001
+     * @babok FR-406
      */
     public function submitSealedBid(int $auction_id, int $user_id, string $bid_amount)
     {
@@ -211,6 +214,7 @@ class SealedBidService
      * @param string $sealed_bid_id Sealed bid UUID
      * @return array|null Bid status info or null if not found
      * @requirement REQ-SEALED-BID-SERVICE-001
+     * @babok FR-406
      */
     public function getSealedBidStatus(string $sealed_bid_id): ?array
     {
@@ -240,6 +244,7 @@ class SealedBidService
      * @return array Revelation results with decrypted bids
      * @throws \RuntimeException If revelation fails
      * @requirement REQ-SEALED-BID-SERVICE-001
+     * @babok FR-406
      */
     public function revealAllBids(int $auction_id): array
     {
@@ -390,6 +395,7 @@ class SealedBidService
      * @param string $sealed_bid_id Sealed bid UUID
      * @return array Audit trail events
      * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001
+     * @babok FR-406
      */
     public function getSealedBidHistory(string $sealed_bid_id): array
     {
@@ -402,6 +408,7 @@ class SealedBidService
      * @param int $auction_id Auction ID
      * @return array Statistics including count by status
      * @requirement REQ-SEALED-BID-SERVICE-001
+     * @babok FR-406
      */
     public function getAuctionBidStatistics(int $auction_id): array
     {
@@ -416,6 +423,7 @@ class SealedBidService
      *
      * @return bool True if rotation was performed
      * @requirement REQ-SEALED-BID-SERVICE-001
+     * @babok FR-406
      */
     public function checkKeyRotation(): bool
     {
@@ -440,6 +448,7 @@ class SealedBidService
      *
      * @return int Number of keys deleted
      * @requirement REQ-SEALED-BID-SERVICE-001
+     * @babok FR-406
      */
     public function cleanupExpiredKeys(): int
     {
@@ -451,6 +460,7 @@ class SealedBidService
      *
      * @return array Key stats including rotation status
      * @requirement REQ-SEALED-BID-SERVICE-001
+     * @babok FR-406
      */
     public function getKeyStatistics(): array
     {

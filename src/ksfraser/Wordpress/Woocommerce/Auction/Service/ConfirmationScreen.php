@@ -37,6 +37,7 @@ final class ConfirmationScreen
      * @throws \InvalidArgumentException if quantity <= 0 or > total items
      *
      * @requirement FR-301
+     * @babok FR-301
      */
     public function generateConfirmation(
         int $auctionId,
@@ -107,6 +108,7 @@ final class ConfirmationScreen
      * @throws \LogicException if token invalid or user ID mismatch
      *
      * @requirement FR-301
+     * @babok FR-301
      */
     public function confirmBid(string $confirmationToken, int $bidderUserId): array
     {
@@ -138,6 +140,7 @@ final class ConfirmationScreen
      * @return array|null
      *
      * @requirement FR-301
+     * @babok FR-301
      */
     public function getConfirmation(string $confirmationToken): ?array
     {

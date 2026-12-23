@@ -29,6 +29,7 @@ final class ProductCloner
      * @return array Mapped product data ready for wp_insert_post/update_post_meta
      *
      * @requirement FR-305
+     * @babok FR-305
      */
     public function mapProductData(array $source, StockType $stockType): array
     {
@@ -72,6 +73,7 @@ final class ProductCloner
      * @return array Updated product data
      *
      * @requirement FR-305
+     * @babok FR-305
      */
     public function setAuctionMeta(
         array $data,
@@ -103,6 +105,7 @@ final class ProductCloner
      * @throws \InvalidArgumentException if hold quantity exceeds available stock
      *
      * @requirement FR-304
+     * @babok FR-304
      */
     public function prepareInventoryHold(array $data, StockType $stockType, int $holdQuantity): array
     {
@@ -138,6 +141,7 @@ final class ProductCloner
      * @throws \InvalidArgumentException if source is not a product
      *
      * @requirement FR-305
+     * @babok FR-305
      */
     public function validateSourceProduct(array $source): bool
     {

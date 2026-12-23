@@ -51,6 +51,9 @@ jQuery(document).ready(function($) {
     var current = parseFloat($('#time').data('current'));
     var bidIncrement = parseFloat($('#time').data('bid-increment')) || 1;
     var minimumBid = parseFloat($('#time').data('minimum-bid')) || current;
+    if (!$('#_actual_bid').val()) {
+        $('#_actual_bid').val(minimumBid.toFixed(2));
+    }
     $(".bid").click(function(e){
         e.preventDefault();
         var actual_bid = parseFloat($('#_actual_bid').val());
@@ -79,6 +82,8 @@ jQuery(document).ready(function($) {
         //var target = $( e.target ); // this code get the target of the click -->  $('.bid')
         var post_data = {
             'bid': $('#_actual_bid').val(),
+            'max_bid': $('#_yith_max_bid').length ? $('#_yith_max_bid').val() : '',
+            'quantity': $('#_yith_bid_quantity').length ? $('#_yith_bid_quantity').val() : 1,
             'product' : $('#time').data('product'),
             //security: object.search_post_nonce,
             action: 'yith_wcact_add_bid'

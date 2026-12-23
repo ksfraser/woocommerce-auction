@@ -21,6 +21,11 @@ final class MultipleBidIncrementRule implements BidIncrementRule
     /** @var float */
     private static $epsilon = 0.001;
 
+    /**
+     * @param float $multiple
+     * @babok FR-101
+     * @requirement FR-101
+     */
     public function __construct(float $multiple)
     {
         if ($multiple <= 0) {
@@ -30,6 +35,13 @@ final class MultipleBidIncrementRule implements BidIncrementRule
         $this->multiple = $multiple;
     }
 
+    /**
+     * @param float $currentBid
+     * @param float $proposedBid
+     * @return bool
+     * @babok FR-101
+     * @requirement FR-101
+     */
     public function isValidNextBid(float $currentBid, float $proposedBid): bool
     {
         if ($proposedBid <= $currentBid) {

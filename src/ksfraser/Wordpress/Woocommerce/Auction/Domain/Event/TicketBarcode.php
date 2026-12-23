@@ -41,6 +41,13 @@ final class TicketBarcode
         $this->value = $value;
     }
 
+    /**
+     * @param string $ticketReference
+     * @param string $eventId
+     * @return self
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public static function generate(string $ticketReference, string $eventId): self
     {
         $barcodeId = 'TB-' . $ticketReference;
@@ -49,6 +56,12 @@ final class TicketBarcode
         return new self($barcodeId, $eventId, $value);
     }
 
+    /**
+     * @param string $value
+     * @return self
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public static function fromValue(string $value): self
     {
         // Parse: EVENT_ID|TICKET_REF|UNIQUE_SUFFIX
@@ -64,21 +77,41 @@ final class TicketBarcode
         );
     }
 
+    /**
+     * @return string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function barcodeId(): string
     {
         return $this->barcodeId;
     }
 
+    /**
+     * @return string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function eventId(): string
     {
         return $this->eventId;
     }
 
+    /**
+     * @return string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function value(): string
     {
         return $this->value;
     }
 
+    /**
+     * @return string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function __toString(): string
     {
         return $this->value;

@@ -73,6 +73,12 @@ if ( ! class_exists( 'WC_Product_Auction' ) ) {
         }
 
         public function get_current_bid() {
+            if ($this->is_dutch()) {
+                $price = $this->get_current_dutch_price();
+                $the_current_bid = apply_filters( 'yith_wcact_get_current_bid', $price, $this );
+                yit_set_prop($this,'current_bid',$the_current_bid);
+                return $the_current_bid;
+            }
             $bids    = YITH_Auctions()->bids;
             $current_bid = yit_get_prop($this,'_yith_auction_start_price');
             $max_bid = $bids->get_max_bid($this->get_id());
@@ -146,9 +152,21 @@ if ( ! class_exists( 'WC_Product_Auction' ) ) {
          * @requirement REQ-002 Bid increment by price range
          */
         public function get_bid_increment() {
-            $current_price = $this->get_price();
-            $bid_increment = YITH_WCACT_Bid_Increment::get_instance();
+            $strategy = $this->get_increment_strategy();
+            $current_price = (float) $this->get_price();
+            $start = $this->get_start_price();
+            $start_price = (false !== $start && (float) $start > 0) ? (float) $start : 0.0;
 
+            if ('fixed' === $strategy) {
+                return $this->get_fixed_increment_amount();
+            }
+            if ('percentage' === $strategy) {
+                // Percentage of current (or start) price; minimum 0.01.
+                $base = $current_price > 0 ? $current_price : $start_price;
+                return max(0.01, round($base * ($this->get_percentage_increment() / 100), 2));
+            }
+
+            $bid_increment = YITH_WCACT_Bid_Increment::get_instance();
             return $bid_increment->get_increment_for_price( $current_price, $this->get_id() );
         }
 
@@ -162,7 +180,82 @@ if ( ! class_exists( 'WC_Product_Auction' ) ) {
          * @requirement REQ-001 Starting bid
          * @requirement REQ-002 Bid increment by price range
          */
+        public function get_auction_type() {
+            $type = yit_get_prop($this, '_yith_auction_type', true);
+            $type = $type ? sanitize_key((string) $type) : 'english';
+            return in_array($type, array('english', 'dutch'), true) ? $type : 'english';
+        }
+
+        public function is_dutch() {
+            return $this->get_auction_type() === 'dutch';
+        }
+
+        public function get_quantity() {
+            $qty = yit_get_prop($this, '_yith_auction_quantity', true);
+            $qty = ('' === $qty || false === $qty || null === $qty) ? 1 : absint($qty);
+            return $qty > 0 ? $qty : 1;
+        }
+
+        public function get_increment_strategy() {
+            $strategy = yit_get_prop($this, '_yith_auction_increment_strategy', true);
+            $strategy = $strategy ? sanitize_key((string) $strategy) : 'banded';
+            return in_array($strategy, array('banded', 'fixed', 'percentage'), true) ? $strategy : 'banded';
+        }
+
+        public function get_fixed_increment_amount() {
+            $v = yit_get_prop($this, '_yith_auction_fixed_increment', true);
+            return ('' !== $v && false !== $v && null !== $v) ? max(0.01, (float) $v) : 1.0;
+        }
+
+        public function get_percentage_increment() {
+            $v = yit_get_prop($this, '_yith_auction_percentage_increment', true);
+            return ('' !== $v && false !== $v && null !== $v) ? max(0.01, (float) $v) : 10.0;
+        }
+
+        public function get_dutch_decrement_amount() {
+            $v = yit_get_prop($this, '_yith_auction_dutch_decrement', true);
+            return ('' !== $v && false !== $v && null !== $v) ? max(0.01, (float) $v) : 1.0;
+        }
+
+        public function get_dutch_decrement_interval() {
+            $v = yit_get_prop($this, '_yith_auction_dutch_interval', true);
+            return ('' !== $v && false !== $v && null !== $v) ? max(1, absint($v)) : 60;
+        }
+
+        public function get_dutch_floor_price() {
+            // Requirement: Dutch reserve price is the floor.
+            $reserve = $this->get_reserve_price();
+            if ($reserve > 0) {
+                return $reserve;
+            }
+            $start = $this->get_start_price();
+            return (false !== $start && (float) $start > 0) ? 0.0 : 0.0;
+        }
+
+        public function get_current_dutch_price($now = null) {
+            $start = $this->get_start_price();
+            $start_price = (false !== $start && (float) $start > 0) ? (float) $start : (float) $this->get_price();
+            $start_time = yit_get_prop($this, '_yith_auction_for', true);
+            $start_ts = $start_time ? absint($start_time) : time();
+            $now_ts = $now ? (is_numeric($now) ? (int) $now : strtotime((string) $now)) : time();
+            if ($now_ts < $start_ts) {
+                return $start_price;
+            }
+            $interval = $this->get_dutch_decrement_interval();
+            $decrement = $this->get_dutch_decrement_amount();
+            $steps = (int) floor(($now_ts - $start_ts) / $interval);
+            $price = $start_price - ($steps * $decrement);
+            $floor = $this->get_dutch_floor_price();
+            if ($price < $floor) {
+                $price = $floor;
+            }
+            return max(0.0, (float) $price);
+        }
+
         public function get_minimum_bid() {
+            if ($this->is_dutch()) {
+                return $this->get_current_dutch_price();
+            }
             $bids      = YITH_Auctions()->bids;
             $max_bid   = $bids->get_max_bid( $this->get_id() );
             $increment = $this->get_bid_increment();

@@ -54,6 +54,8 @@ use Yith\Auctions\Exceptions\ValidationException;
  * @package Yith\Auctions\Services\EntryFees
  * @requirement REQ-ENTRY-FEE-PAYMENT-001: Payment orchestration
  * @requirement REQ-ENTRY-FEE-COMMISSION-001: Entry fee collection
+ * @babok FR-103: Entry fees (payment orchestration for entry fee collection)
+ * @babok BR-007: Entry fee/commission/automation (payment workflow)
  *
  * Architecture:
  *
@@ -106,6 +108,8 @@ class EntryFeePaymentService
      * @param CommissionCalculator           $calculator Fee calculator
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001
+     * @babok FR-103
+     * @babok BR-007
      */
     public function __construct(
         PaymentGatewayInterface $gateway,
@@ -143,6 +147,8 @@ class EntryFeePaymentService
      * @throws PaymentException If tokenization fails
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Store payment method
+     * @babok FR-103
+     * @babok BR-007
      */
     public function storePaymentMethod(int $user_id, array $card_details): array
     {
@@ -227,6 +233,8 @@ class EntryFeePaymentService
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Authorize entry fee hold
      * @requirement REQ-ENTRY-FEE-COMMISSION-001: Calculate and collect entry fees
+     * @babok FR-103
+     * @babok BR-007
      */
     public function authorizeEntryFee(
         int $auction_id,
@@ -338,6 +346,8 @@ class EntryFeePaymentService
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Capture held amount
      * @requirement REQ-ENTRY-FEE-COMMISSION-001: Collect winning bid fees
+     * @babok FR-103
+     * @babok BR-007
      */
     public function captureEntryFee(string $auth_id, Money $amount): array
     {
@@ -393,6 +403,8 @@ class EntryFeePaymentService
      * @throws PaymentException If scheduling fails
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Schedule refunds
+     * @babok FR-103
+     * @babok BR-007
      */
     public function scheduleRefund(string $auth_id, int $user_id, string $reason): array
     {
@@ -463,6 +475,8 @@ class EntryFeePaymentService
      * @throws PaymentException If refund fails
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Process refunds
+     * @babok FR-103
+     * @babok BR-007
      */
     public function processScheduledRefund(string $refund_id, string $auth_id, Money $amount): array
     {
@@ -525,6 +539,8 @@ class EntryFeePaymentService
      * @return array[] Array of authorization records
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Retrieve authorizations
+     * @babok FR-103
+     * @babok BR-007
      */
     public function getAuctionPayments(int $auction_id): array
     {
@@ -541,6 +557,8 @@ class EntryFeePaymentService
      * @return array Refund status info
      *
      * @requirement REQ-ENTRY-FEE-PAYMENT-001: Check refund status
+     * @babok FR-103
+     * @babok BR-007
      */
     public function getRefundStatus(string $bid_id): array
     {
@@ -555,6 +573,8 @@ class EntryFeePaymentService
      * @throws ValidationException If validation fails
      *
      * @requirement REQ-ENTRY-FEE-VALIDATION-001: Card validation
+     * @babok FR-103
+     * @babok BR-007
      */
     private function validateCardDetails(array $card_details): void
     {

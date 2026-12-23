@@ -27,6 +27,14 @@ final class BuyNowLinkProvider
         $this->baseUrl = rtrim($baseUrl, '/');
     }
 
+    /**
+     * Provide Buy-Now link for auction product.
+     *
+     * @param object $auctionProduct Auction product object
+     * @return ?BuyNowLink Buy-Now link or null if no parent product
+     * @babok FR-201
+     * @requirement FR-201
+     */
     public function provide(object $auctionProduct): ?BuyNowLink
     {
         $parentId = ($this->findParentProductId)($auctionProduct);

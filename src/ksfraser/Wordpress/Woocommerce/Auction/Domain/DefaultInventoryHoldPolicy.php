@@ -12,6 +12,12 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
  */
 final class DefaultInventoryHoldPolicy implements InventoryHoldPolicy
 {
+    /**
+     * @param StockType $stockType
+     * @return InventoryHoldDecision
+     * @babok FR-304
+     * @requirement FR-304
+     */
     public function shouldHold(StockType $stockType): InventoryHoldDecision
     {
         if ($stockType->isRegular()) {

@@ -53,16 +53,18 @@ final class EventProduct
     private $seatingClasses;
 
     /**
-     * @param int           $eventId          Event product ID
-     * @param string        $name             Event name
-     * @param string        $venue            Venue name
-     * @param string        $eventDate        Event date/time (Y-m-d H:i:s)
-     * @param SeatingType   $seatingType      Seating type
-     * @param int           $totalTickets     Total tickets available
-     * @param float         $startingBid      Starting bid price
-     * @param string        $currency         Currency code (e.g., USD)
-     * @param bool          $requiresTermsAcceptance Whether T&C acceptance required
-     * @param SeatingClass[] $seatingClasses   Seating classes (assigned seating only)
+     * @param int $eventId
+     * @param string $name
+     * @param string $venue
+     * @param string $eventDate
+     * @param SeatingType $seatingType
+     * @param int $totalTickets
+     * @param float $startingBid
+     * @param string $currency
+     * @param bool $requiresTermsAcceptance
+     * @param SeatingClass[] $seatingClasses
+     * @babok FR-400
+     * @requirement FR-400
      */
     private function __construct(
         int $eventId,
@@ -116,6 +118,20 @@ final class EventProduct
         $this->seatingClasses = $seatingClasses;
     }
 
+    /**
+     * @param int $eventId
+     * @param string $name
+     * @param string $venue
+     * @param string $eventDate
+     * @param int $totalTickets
+     * @param float $startingBid
+     * @param string $currency
+     * @param bool $requiresTermsAcceptance
+     * @param array $seatingClasses
+     * @return self
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public static function openSeating(
         int $eventId,
         string $name,
@@ -134,6 +150,20 @@ final class EventProduct
         );
     }
 
+    /**
+     * @param int $eventId
+     * @param string $name
+     * @param string $venue
+     * @param string $eventDate
+     * @param int $totalTickets
+     * @param float $startingBid
+     * @param string $currency
+     * @param bool $requiresTermsAcceptance
+     * @param array $seatingClasses
+     * @return self
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public static function generalSeating(
         int $eventId,
         string $name,
@@ -152,6 +182,20 @@ final class EventProduct
         );
     }
 
+    /**
+     * @param int $eventId
+     * @param string $name
+     * @param string $venue
+     * @param string $eventDate
+     * @param int $totalTickets
+     * @param float $startingBid
+     * @param array $seatingClasses
+     * @param string $currency
+     * @param bool $requiresTermsAcceptance
+     * @return self
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public static function assignedSeating(
         int $eventId,
         string $name,
@@ -170,46 +214,91 @@ final class EventProduct
         );
     }
 
+    /**
+     * @return int
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function eventId(): int
     {
         return $this->eventId;
     }
 
+    /**
+     * @return string
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function name(): string
     {
         return $this->name;
     }
 
+    /**
+     * @return string
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function venue(): string
     {
         return $this->venue;
     }
 
+    /**
+     * @return string
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function eventDate(): string
     {
         return $this->eventDate;
     }
 
+    /**
+     * @return SeatingType
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function seatingType(): SeatingType
     {
         return $this->seatingType;
     }
 
+    /**
+     * @return int
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function totalTickets(): int
     {
         return $this->totalTickets;
     }
 
+    /**
+     * @return float
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function startingBid(): float
     {
         return $this->startingBid;
     }
 
+    /**
+     * @return string
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function currency(): string
     {
         return $this->currency;
     }
 
+    /**
+     * @return bool
+     * @babok FR-400
+     * @requirement FR-400
+     */
     public function requiresTermsAcceptance(): bool
     {
         return $this->requiresTermsAcceptance;
@@ -217,6 +306,8 @@ final class EventProduct
 
     /**
      * @return SeatingClass[]
+     * @babok FR-400
+     * @requirement FR-400
      */
     public function seatingClasses(): array
     {
@@ -227,6 +318,8 @@ final class EventProduct
      * Total seats across all seating classes (assigned seating only).
      *
      * @return int
+     * @babok FR-400
+     * @requirement FR-400
      */
     public function seatingClassCapacity(): int
     {

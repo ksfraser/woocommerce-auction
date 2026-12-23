@@ -139,6 +139,9 @@ final class CalendarInviteGenerator
      *
      * @param string $text
      * @return string
+     * @babok FR-405
+     * @requirement FR-405
+     * @requirement FR-404
      */
     private function escapeText(string $text): string
     {

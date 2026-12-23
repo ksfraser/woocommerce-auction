@@ -27,7 +27,7 @@ if ( !class_exists( 'YITH_WCACT_DB' ) ) {
          *
          * @var string
          */
-        public static $version = '1.1.0';
+        public static $version = '1.2.0';
 
         public static $auction_table = 'yith_wcact_auction';
 
@@ -75,9 +75,22 @@ if ( !class_exists( 'YITH_WCACT_DB' ) ) {
                     `auction_id` bigint(20) NOT NULL,
                     `bid` varchar(255) NOT NULL,
                     `date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    `quantity` int(11) NOT NULL DEFAULT 1,
+                    `max_bid` varchar(255) NOT NULL DEFAULT '',
                     PRIMARY KEY (id)
                     ) $charset_collate;";
                 dbDelta( $sql );
+
+                // Backward-compatible column additions for existing installs.
+                $cols = $wpdb->get_col( "DESC {$table_name}", 0 );
+                if ( is_array( $cols ) ) {
+                    if ( ! in_array( 'quantity', $cols, true ) ) {
+                        $wpdb->query( "ALTER TABLE {$table_name} ADD COLUMN quantity int(11) NOT NULL DEFAULT 1" );
+                    }
+                    if ( ! in_array( 'max_bid', $cols, true ) ) {
+                        $wpdb->query( "ALTER TABLE {$table_name} ADD COLUMN max_bid varchar(255) NOT NULL DEFAULT ''" );
+                    }
+                }
 
                 // Bid increment ranges table
                 $increment_table = $wpdb->prefix . self::$bid_increment_table;

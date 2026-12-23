@@ -10,6 +10,7 @@ namespace Yith\Auctions\ValueObjects;
  *
  * @package Yith\Auctions\ValueObjects
  * @requirement REQ-DOMAIN-MONEY-001: Immutable money value object
+ * @babok NFR-001: Value objects (immutable monetary amount handling)
  *
  * Usage:
  * ```php
@@ -48,6 +49,7 @@ final class Money
      * @param float $value Decimal amount
      * @return self
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public static function fromFloat(float $value): self
     {
@@ -60,6 +62,7 @@ final class Money
      * @param string $value Decimal amount
      * @return self
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public static function fromString(string $value): self
     {
@@ -72,6 +75,7 @@ final class Money
      * @param int $cents Amount in cents
      * @return self
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public static function fromCents(int $cents): self
     {
@@ -83,6 +87,7 @@ final class Money
      *
      * @return string
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public function value(): string
     {
@@ -94,6 +99,7 @@ final class Money
      *
      * @return float
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public function asFloat(): float
     {
@@ -105,6 +111,7 @@ final class Money
      *
      * @return int
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public function cents(): int
     {
@@ -117,6 +124,7 @@ final class Money
      * @param Money $other Amount to add
      * @return self New Money instance
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public function add(Money $other): self
     {
@@ -130,6 +138,7 @@ final class Money
      * @param Money $other Amount to subtract
      * @return self New Money instance
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public function subtract(Money $other): self
     {
@@ -143,6 +152,7 @@ final class Money
      * @param float $factor Multiplication factor
      * @return self New Money instance
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public function multiply(float $factor): self
     {
@@ -156,6 +166,7 @@ final class Money
      * @param Money $other Amount to compare
      * @return bool True if equal
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public function equals(Money $other): bool
     {
@@ -168,6 +179,7 @@ final class Money
      * @param Money $other Amount to compare
      * @return bool True if this is greater
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public function greaterThan(Money $other): bool
     {
@@ -180,6 +192,7 @@ final class Money
      * @param Money $other Amount to compare
      * @return bool True if this is less
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public function lessThan(Money $other): bool
     {
@@ -191,6 +204,7 @@ final class Money
      *
      * @return string
      * @requirement REQ-DOMAIN-MONEY-001
+     * @babok NFR-001
      */
     public function __toString(): string
     {

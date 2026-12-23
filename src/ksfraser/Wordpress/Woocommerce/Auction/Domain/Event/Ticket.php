@@ -68,6 +68,19 @@ final class Ticket
     /** @var string|null */
     private $termsAcceptedAt;
 
+    /**
+     * @param int $ticketId
+     * @param int $eventId
+     * @param int $bidderUserId
+     * @param ?string $seatNumber
+     * @param ?string $seatingClass
+     * @param float $ticketPrice
+     * @param TicketBarcode $barcode
+     * @param string $guestName
+     * @param string $guestEmail
+     * @babok FR-401
+     * @requirement FR-401
+     */
     private function __construct(
         int $ticketId,
         int $eventId,
@@ -124,6 +137,20 @@ final class Ticket
         $this->termsAcceptedAt = null;
     }
 
+    /**
+     * @param int $ticketId
+     * @param int $eventId
+     * @param int $bidderUserId
+     * @param ?string $seatNumber
+     * @param ?string $seatingClass
+     * @param float $ticketPrice
+     * @param TicketBarcode $barcode
+     * @param string $guestName
+     * @param string $guestEmail
+     * @return self
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public static function create(
         int $ticketId,
         int $eventId,
@@ -143,86 +170,172 @@ final class Ticket
         );
     }
 
+    /**
+     * @return int
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function ticketId(): int
     {
         return $this->ticketId;
     }
 
+    /**
+     * @return int
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function eventId(): int
     {
         return $this->eventId;
     }
 
+    /**
+     * @return int
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function bidderUserId(): int
     {
         return $this->bidderUserId;
     }
 
+    /**
+     * @return ?string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function seatNumber(): ?string
     {
         return $this->seatNumber;
     }
 
+    /**
+     * @return ?string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function seatingClass(): ?string
     {
         return $this->seatingClass;
     }
 
+    /**
+     * @return float
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function ticketPrice(): float
     {
         return $this->ticketPrice;
     }
 
+    /**
+     * @return TicketBarcode
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function barcode(): TicketBarcode
     {
         return $this->barcode;
     }
 
+    /**
+     * @return string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function guestName(): string
     {
         return $this->guestName;
     }
 
+    /**
+     * @return string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function guestEmail(): string
     {
         return $this->guestEmail;
     }
 
+    /**
+     * @return TicketStatus
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function status(): TicketStatus
     {
         return $this->status;
     }
 
+    /**
+     * @return ?string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function checkedInAt(): ?string
     {
         return $this->checkedInAt;
     }
 
+    /**
+     * @return ?string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function scannedBy(): ?string
     {
         return $this->scannedBy;
     }
 
+    /**
+     * @return ?string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function cancelledAt(): ?string
     {
         return $this->cancelledAt;
     }
 
+    /**
+     * @return string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function purchasedAt(): string
     {
         return $this->purchasedAt;
     }
 
+    /**
+     * @return bool
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function termsAccepted(): bool
     {
         return $this->termsAccepted;
     }
 
+    /**
+     * @return ?string
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function termsAcceptedAt(): ?string
     {
         return $this->termsAcceptedAt;
     }
 
+    /**
+     * @param string $scannerId
+     * @return self
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function checkIn(string $scannerId): self
     {
         if (!$this->status->isPending()) {
@@ -237,6 +350,11 @@ final class Ticket
         return $new;
     }
 
+    /**
+     * @return self
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function cancel(): self
     {
         if (!$this->status->isPending()) {
@@ -250,6 +368,12 @@ final class Ticket
         return $new;
     }
 
+    /**
+     * @param string $acceptedAt
+     * @return self
+     * @babok FR-401
+     * @requirement FR-401
+     */
     public function acceptTerms(string $acceptedAt): self
     {
         if ($this->termsAccepted) {

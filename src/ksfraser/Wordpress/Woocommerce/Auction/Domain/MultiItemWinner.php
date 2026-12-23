@@ -30,6 +30,16 @@ final class MultiItemWinner
     /** @var int[] */
     private $itemNumbers;
 
+    /**
+     * @param int $userId
+     * @param float $amount
+     * @param int $quantityWon
+     * @param int[] $itemNumbers
+     * @babok FR-300
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-302
+     */
     public function __construct(int $userId, float $amount, int $quantityWon, array $itemNumbers)
     {
         if ($quantityWon < 0) {
@@ -42,29 +52,61 @@ final class MultiItemWinner
         $this->itemNumbers = $itemNumbers;
     }
 
+    /**
+     * @return int
+     * @babok FR-300
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-302
+     */
     public function userId(): int
     {
         return $this->userId;
     }
 
+    /**
+     * @return float
+     * @babok FR-300
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-302
+     */
     public function amount(): float
     {
         return $this->amount;
     }
 
+    /**
+     * @return int
+     * @babok FR-300
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-302
+     */
     public function quantityWon(): int
     {
         return $this->quantityWon;
     }
 
     /**
-     * @return int[] The specific item numbers this bidder won (1-based).
+     * @return int[]
+     * @babok FR-300
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-302
      */
     public function itemNumbers(): array
     {
         return $this->itemNumbers;
     }
 
+    /**
+     * @return float
+     * @babok FR-300
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-302
+     */
     public function totalPayable(): float
     {
         return $this->amount * $this->quantityWon;

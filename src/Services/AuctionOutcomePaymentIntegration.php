@@ -47,6 +47,12 @@
  * @covers-requirement REQ-025-refund-scheduling-on-outbid
  * @covers-requirement REQ-026-woocommerce-order-creation
  * @covers-requirement REQ-027-auction-outcome-notifications
+ * @babok FR-105: Post-auction automation/notifications (outcome payment integration)
+ * @babok BR-007: Entry fee/commission/automation (payment capture and refund)
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
+     * @requirement REQ-026-woocommerce-order-creation
+     * @requirement REQ-027-auction-outcome-notifications
  */
 
 namespace YITHEA\Services;
@@ -109,6 +115,13 @@ class AuctionOutcomePaymentIntegration {
      * @param PaymentGatewayInterface         $payment_gateway     Square payment gateway
      * @param PaymentAuthorizationRepository  $auth_repository     Authorization repository
      * @param RefundScheduleRepository        $refund_repository   Refund schedule repository
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
+     * @requirement REQ-026-woocommerce-order-creation
+     * @requirement REQ-027-auction-outcome-notifications
      */
     public function __construct(
         PaymentGatewayInterface $payment_gateway,
@@ -151,6 +164,13 @@ class AuctionOutcomePaymentIntegration {
      * REQ-024: Entry fee captured immediately when winner is declared
      * REQ-025: Refunds scheduled for all outbid bidders (24 hours after capture)
      * REQ-026: WooCommerce order created for audit trail
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
+     * @requirement REQ-026-woocommerce-order-creation
+     * @requirement REQ-027-auction-outcome-notifications
      */
     public function processAuctionOutcome(int $auction_id): array {
         try {
@@ -266,6 +286,13 @@ class AuctionOutcomePaymentIntegration {
      * @return object|null Bid object with properties: id, user_id, auction_id, bid, date
      *
      * @internal Used by processAuctionOutcome()
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
+     * @requirement REQ-026-woocommerce-order-creation
+     * @requirement REQ-027-auction-outcome-notifications
      */
     private function getWinningBid(int $auction_id): ?object {
         $query = $this->wpdb->prepare(
@@ -292,6 +319,13 @@ class AuctionOutcomePaymentIntegration {
      * @return array Array of bid objects
      *
      * @internal Used by processAuctionOutcome()
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
+     * @requirement REQ-026-woocommerce-order-creation
+     * @requirement REQ-027-auction-outcome-notifications
      */
     private function getOutbidBids(int $auction_id, int $winning_bid_id): array {
         $query = $this->wpdb->prepare(
@@ -337,6 +371,13 @@ class AuctionOutcomePaymentIntegration {
      * REQ-024: Entry fee charged immediately after winner is declared
      *
      * @internal Used by processAuctionOutcome()
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
+     * @requirement REQ-026-woocommerce-order-creation
+     * @requirement REQ-027-auction-outcome-notifications
      */
     private function captureEntryFeeForWinner(
         int $auction_id,
@@ -413,6 +454,13 @@ class AuctionOutcomePaymentIntegration {
      * REQ-025: Refunds scheduled for all outbid bidders (24 hours after capture)
      *
      * @internal Used by processAuctionOutcome()
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
+     * @requirement REQ-026-woocommerce-order-creation
+     * @requirement REQ-027-auction-outcome-notifications
      */
     private function scheduleRefundForOutbidBidder(
         int $auction_id,
@@ -489,6 +537,13 @@ class AuctionOutcomePaymentIntegration {
      * REQ-026: WooCommerce order created for audit trail and notification
      *
      * @internal Used by processAuctionOutcome()
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
+     * @requirement REQ-026-woocommerce-order-creation
+     * @requirement REQ-027-auction-outcome-notifications
      */
     private function createAuctionOrderForWinner(
         int $auction_id,
@@ -572,6 +627,13 @@ class AuctionOutcomePaymentIntegration {
      * REQ-027: Email notifications sent to affected parties
      *
      * @internal Used by processAuctionOutcome()
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
+     * @requirement REQ-026-woocommerce-order-creation
+     * @requirement REQ-027-auction-outcome-notifications
      */
     private function sendOutcomeNotifications(
         int $auction_id,
@@ -623,6 +685,13 @@ class AuctionOutcomePaymentIntegration {
      * @return string User-friendly error message
      *
      * @internal Used by callers to display errors
+     *
+     * @babok FR-105
+     * @babok BR-007
+     * @requirement REQ-024-entry-fee-capture-on-auction-win
+     * @requirement REQ-025-refund-scheduling-on-outbid
+     * @requirement REQ-026-woocommerce-order-creation
+     * @requirement REQ-027-auction-outcome-notifications
      */
     public function getErrorMessage(Exception $e): string {
         $message = $e->getMessage();

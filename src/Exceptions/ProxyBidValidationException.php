@@ -7,6 +7,7 @@
  * 
  * @package WC\Auction\Exceptions
  * @requirement REQ-AB-005: Proxy bid validation rules
+ * @babok NFR-001: Exception hierarchy (proxy bid validation errors)
  */
 
 namespace WC\Auction\Exceptions;
@@ -56,8 +57,11 @@ class ProxyBidValidationException extends AuctionException
 
     /**
      * Get validation rules that failed
-     * 
+     *
      * @return array List of failed rule identifiers
+     *
+     * @babok NFR-001
+     * @requirement REQ-AB-005:
      */
     public function getFailedRules(): array
     {
@@ -66,9 +70,12 @@ class ProxyBidValidationException extends AuctionException
 
     /**
      * Add a failed validation rule
-     * 
+     *
      * @param string $rule Rule identifier
      * @return self For fluent interface
+     *
+     * @babok NFR-001
+     * @requirement REQ-AB-005:
      */
     public function addFailedRule(string $rule): self
     {

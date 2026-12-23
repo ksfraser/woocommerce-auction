@@ -29,6 +29,13 @@ final class MultiItemOutcome
 
     /**
      * @param array<int, MultiItemWinner> $winners
+     * @param int $itemsAllocated
+     * @param int $remainingItems
+     * @param bool $resolved
+     * @babok FR-300
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-302
      */
     public function __construct(array $winners, int $itemsAllocated, int $remainingItems, bool $resolved)
     {
@@ -38,16 +45,37 @@ final class MultiItemOutcome
         $this->resolved = $resolved;
     }
 
+    /**
+     * @return bool
+     * @babok FR-300
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-302
+     */
     public function isResolved(): bool
     {
         return $this->resolved;
     }
 
+    /**
+     * @return int
+     * @babok FR-300
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-302
+     */
     public function itemsAllocated(): int
     {
         return $this->itemsAllocated;
     }
 
+    /**
+     * @return int
+     * @babok FR-300
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-302
+     */
     public function remainingItems(): int
     {
         return $this->remainingItems;
@@ -55,6 +83,10 @@ final class MultiItemOutcome
 
     /**
      * @return array<int, MultiItemWinner>
+     * @babok FR-300
+     * @babok FR-302
+     * @requirement FR-300
+     * @requirement FR-302
      */
     public function winners(): array
     {

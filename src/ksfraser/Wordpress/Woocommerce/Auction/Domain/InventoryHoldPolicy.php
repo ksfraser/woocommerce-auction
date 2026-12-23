@@ -15,5 +15,10 @@ namespace ksfraser\Wordpress\Woocommerce\Auction\Domain;
  */
 interface InventoryHoldPolicy
 {
+    /**
+     * @param StockType $stockType
+     * @return InventoryHoldDecision
+     * @babok FR-304
+     */
     public function shouldHold(StockType $stockType): InventoryHoldDecision;
 }

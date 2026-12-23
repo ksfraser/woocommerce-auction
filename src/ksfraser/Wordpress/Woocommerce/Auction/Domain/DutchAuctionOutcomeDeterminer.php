@@ -20,6 +20,15 @@ final class DutchAuctionOutcomeDeterminer
         $this->reservePrice = $reservePrice;
     }
 
+    /**
+     * Determine Dutch auction outcome from bids (lowest valid bid wins).
+     *
+     * @param array  $bids       Array of bid data
+     * @param bool   $auctionEnded Whether auction has ended
+     * @return AuctionOutcome The auction outcome
+     * @babok FR-200
+     * @requirement FR-200
+     */
     public function determine(array $bids, bool $auctionEnded): AuctionOutcome
     {
         if (! $auctionEnded) {

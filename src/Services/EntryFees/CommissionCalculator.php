@@ -39,6 +39,8 @@ use Yith\Auctions\Traits\ValidationTrait;
  * @requirement REQ-ENTRY-FEE-CALCULATOR-001: Entry fee calculation
  * @requirement REQ-FINAL-VALUE-FEE-CALCULATOR-001: FVF calculation
  * @requirement REQ-COMMISSION-BREAKDOWN-001: Fee transparency
+ * @babok FR-104: Commission (final value fee calculation)
+ * @babok BR-007: Entry fee/commission/automation (commission calculation)
  *
  * Architecture:
  *
@@ -111,6 +113,8 @@ class CommissionCalculator
      * @param array $fvf_tiers Optional custom FVF tiers
      * @param array $processor_fees Optional custom processor fees
      * @requirement REQ-ENTRY-FEE-CALCULATOR-001
+     * @babok FR-104
+     * @babok BR-007
      */
     public function __construct(
         ?array $entry_fee_tiers = null,
@@ -139,6 +143,8 @@ class CommissionCalculator
      * @return Money Entry fee amount
      * @throws \InvalidArgumentException If value invalid
      * @requirement REQ-ENTRY-FEE-CALCULATOR-001
+     * @babok FR-104
+     * @babok BR-007
      */
     public function calculateEntryFee(string $estimated_value): Money
     {
@@ -178,6 +184,8 @@ class CommissionCalculator
      * @return Money Final value fee amount
      * @throws \InvalidArgumentException If amount invalid
      * @requirement REQ-FINAL-VALUE-FEE-CALCULATOR-001
+     * @babok FR-104
+     * @babok BR-007
      */
     public function calculateFinalValueFee(string $hammer_price): Money
     {
@@ -225,6 +233,8 @@ class CommissionCalculator
      * @return Money Processor fee amount
      * @throws \InvalidArgumentException If parameters invalid
      * @requirement REQ-PAYMENT-PROCESSOR-FEE-001
+     * @babok FR-104
+     * @babok BR-007
      */
     public function calculateProcessorFee(string $amount, string $payment_method): Money
     {
@@ -270,6 +280,8 @@ class CommissionCalculator
      * @param string $payment_method Optional payment method for processor fee
      * @return array Detailed commission breakdown
      * @requirement REQ-COMMISSION-BREAKDOWN-001
+     * @babok FR-104
+     * @babok BR-007
      */
     public function generateCommissionBreakdown(
         string $hammer_price,
@@ -348,6 +360,8 @@ class CommissionCalculator
      * @param string $payment_method Payment method used
      * @return array Transaction record IDs
      * @requirement REQ-COMMISSION-TRANSACTION-001
+     * @babok FR-104
+     * @babok BR-007
      */
     public function applyCommissionAtCompletion(
         int $auction_id,
@@ -400,6 +414,16 @@ class CommissionCalculator
      * Get all configured entry fee tiers.
      *
      * @return array Entry fee tier configuration
+     * @babok FR-104
+     * @babok BR-007
+     * @requirement REQ-ENTRY-FEE-CALCULATOR-001:
+     * @requirement REQ-FINAL-VALUE-FEE-CALCULATOR-001:
+     * @requirement REQ-COMMISSION-BREAKDOWN-001:
+     * @requirement REQ-ENTRY-FEE-CALCULATOR-001
+     * @requirement REQ-FINAL-VALUE-FEE-CALCULATOR-001
+     * @requirement REQ-PAYMENT-PROCESSOR-FEE-001
+     * @requirement REQ-COMMISSION-BREAKDOWN-001
+     * @requirement REQ-COMMISSION-TRANSACTION-001
      */
     public function getEntryFeeTiers(): array
     {
@@ -410,6 +434,16 @@ class CommissionCalculator
      * Get all configured FVF tiers.
      *
      * @return array FVF tier configuration
+     * @babok FR-104
+     * @babok BR-007
+     * @requirement REQ-ENTRY-FEE-CALCULATOR-001:
+     * @requirement REQ-FINAL-VALUE-FEE-CALCULATOR-001:
+     * @requirement REQ-COMMISSION-BREAKDOWN-001:
+     * @requirement REQ-ENTRY-FEE-CALCULATOR-001
+     * @requirement REQ-FINAL-VALUE-FEE-CALCULATOR-001
+     * @requirement REQ-PAYMENT-PROCESSOR-FEE-001
+     * @requirement REQ-COMMISSION-BREAKDOWN-001
+     * @requirement REQ-COMMISSION-TRANSACTION-001
      */
     public function getFVFTiers(): array
     {
@@ -420,6 +454,16 @@ class CommissionCalculator
      * Get all processor fee configurations.
      *
      * @return array Processor fee configuration
+     * @babok FR-104
+     * @babok BR-007
+     * @requirement REQ-ENTRY-FEE-CALCULATOR-001:
+     * @requirement REQ-FINAL-VALUE-FEE-CALCULATOR-001:
+     * @requirement REQ-COMMISSION-BREAKDOWN-001:
+     * @requirement REQ-ENTRY-FEE-CALCULATOR-001
+     * @requirement REQ-FINAL-VALUE-FEE-CALCULATOR-001
+     * @requirement REQ-PAYMENT-PROCESSOR-FEE-001
+     * @requirement REQ-COMMISSION-BREAKDOWN-001
+     * @requirement REQ-COMMISSION-TRANSACTION-001
      */
     public function getProcessorFees(): array
     {
@@ -433,6 +477,16 @@ class CommissionCalculator
      * If false: Platform absorbs processor fee
      *
      * @param bool $pass_through Pass through fees?
+     * @babok FR-104
+     * @babok BR-007
+     * @requirement REQ-ENTRY-FEE-CALCULATOR-001:
+     * @requirement REQ-FINAL-VALUE-FEE-CALCULATOR-001:
+     * @requirement REQ-COMMISSION-BREAKDOWN-001:
+     * @requirement REQ-ENTRY-FEE-CALCULATOR-001
+     * @requirement REQ-FINAL-VALUE-FEE-CALCULATOR-001
+     * @requirement REQ-PAYMENT-PROCESSOR-FEE-001
+     * @requirement REQ-COMMISSION-BREAKDOWN-001
+     * @requirement REQ-COMMISSION-TRANSACTION-001
      */
     public function setPassthroughProcessorFees(bool $pass_through): void
     {
@@ -443,6 +497,16 @@ class CommissionCalculator
      * Get status of processor fee pass-through.
      *
      * @return bool Whether fees are passed to winner
+     * @babok FR-104
+     * @babok BR-007
+     * @requirement REQ-ENTRY-FEE-CALCULATOR-001:
+     * @requirement REQ-FINAL-VALUE-FEE-CALCULATOR-001:
+     * @requirement REQ-COMMISSION-BREAKDOWN-001:
+     * @requirement REQ-ENTRY-FEE-CALCULATOR-001
+     * @requirement REQ-FINAL-VALUE-FEE-CALCULATOR-001
+     * @requirement REQ-PAYMENT-PROCESSOR-FEE-001
+     * @requirement REQ-COMMISSION-BREAKDOWN-001
+     * @requirement REQ-COMMISSION-TRANSACTION-001
      */
     public function getPassthroughProcessorFees(): bool
     {

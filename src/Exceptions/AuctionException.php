@@ -7,6 +7,7 @@
  * 
  * @package WC\Auction\Exceptions
  * @requirement AGENTS.md - Exception Hierarchy: Custom exceptions for different error types
+ * @babok NFR-001: Exception hierarchy (structured error handling)
  */
 
 namespace WC\Auction\Exceptions;
@@ -49,6 +50,9 @@ abstract class AuctionException extends \Exception
      * @param int $code Exception code
      * @param array $context Additional context for debugging
      * @param \Throwable|null $previous Previous exception for chaining
+     *
+     * @requirement AGENTS.md - Exception Hierarchy
+     * @babok NFR-001
      */
     public function __construct(
         string $message = '',
@@ -62,14 +66,17 @@ abstract class AuctionException extends \Exception
 
     /**
      * Get exception context for detailed error handling
-     * 
+     *
      * @return array Context array with additional error details
-     * 
+     *
      * @example
      *   $context = $exception->getContext();
      *   if (isset($context['job_id'])) {
      *       // Handle job-specific error
      *   }
+     *
+     * @babok NFR-001
+     * @requirement AGENTS.md
      */
     public function getContext(): array
     {
@@ -78,9 +85,12 @@ abstract class AuctionException extends \Exception
 
     /**
      * Set exception context
-     * 
+     *
      * @param array $context
      * @return self For fluent interface
+     *
+     * @babok NFR-001
+     * @requirement AGENTS.md
      */
     public function setContext(array $context): self
     {
@@ -90,8 +100,11 @@ abstract class AuctionException extends \Exception
 
     /**
      * Convert exception to array for logging
-     * 
+     *
      * @return array Exception data suitable for logging systems
+     *
+     * @babok NFR-001
+     * @requirement AGENTS.md
      */
     public function toArray(): array
     {

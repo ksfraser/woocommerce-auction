@@ -10,6 +10,7 @@ namespace Yith\Auctions\Database;
  *
  * @package Yith\Auctions\Database
  * @requirement REQ-AUTO-BID-DB-001: Auto-bidding database schema
+ * @babok NFR-001: Database layer (auto-bid schema migration)
  */
 class AutoBiddingMigration
 {
@@ -40,6 +41,7 @@ class AutoBiddingMigration
      * @return bool Success
      * @throws \RuntimeException If migration fails
      * @requirement REQ-AUTO-BID-DB-001
+     * @babok NFR-001
      */
     public function migrate(): bool
     {
@@ -62,6 +64,7 @@ class AutoBiddingMigration
      *
      * @return bool Success
      * @requirement REQ-AUTO-BID-DB-001
+     * @babok NFR-001
      */
     private function createAutoBidsTable(): bool
     {
@@ -112,6 +115,7 @@ CREATE TABLE IF NOT EXISTS {$table} (
      *
      * @return bool Success
      * @requirement REQ-AUTO-BID-DB-001
+     * @babok NFR-001
      */
     private function createAutoBidHistoryTable(): bool
     {
@@ -161,6 +165,7 @@ CREATE TABLE IF NOT EXISTS {$table} (
      *
      * @return bool Success
      * @requirement REQ-AUTO-BID-DB-001
+     * @babok NFR-001
      */
     public function rollback(): bool
     {

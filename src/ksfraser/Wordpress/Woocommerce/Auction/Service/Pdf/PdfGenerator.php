@@ -33,8 +33,8 @@ interface PdfGenerator
      * @param Ticket       $ticket  The purchased ticket
      * @param QrCode       $qrCode  The QR code image for the ticket barcode
      * @return EticketPdf
-     *
      * @requirement FR-403
+     * @babok FR-403
      */
     public function generateEticketPdf(EventProduct $event, Ticket $ticket, QrCode $qrCode): EticketPdf;
 }

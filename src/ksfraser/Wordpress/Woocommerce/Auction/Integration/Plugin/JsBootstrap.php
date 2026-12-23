@@ -23,6 +23,10 @@ final class JsBootstrap
     /** @var string */
     private $pluginFile;
 
+    /**
+     * @babok FR-001
+     * @requirement FR-001
+     */
     public function __construct()
     {
         $this->pluginFile = __FILE__;
@@ -31,12 +35,22 @@ final class JsBootstrap
             : '';
     }
 
+    /**
+     * @return void
+     * @babok FR-001
+     * @requirement FR-001
+     */
     public function register(): void
     {
         add_action('wp_enqueue_scripts', [$this, 'enqueueFrontendScripts']);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAdminScripts']);
     }
 
+    /**
+     * @return void
+     * @babok FR-001
+     * @requirement FR-001
+     */
     public function enqueueFrontendScripts(): void
     {
         global $pagenow;
@@ -71,6 +85,11 @@ final class JsBootstrap
         ]);
     }
 
+    /**
+     * @return void
+     * @babok FR-001
+     * @requirement FR-001
+     */
     public function enqueueAdminScripts(): void
     {
         global $pagenow;

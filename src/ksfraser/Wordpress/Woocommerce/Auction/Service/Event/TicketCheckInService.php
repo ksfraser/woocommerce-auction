@@ -24,6 +24,14 @@ use ksfraser\Wordpress\Woocommerce\Auction\Domain\Event\TicketCheckInResult;
  */
 final class TicketCheckInService
 {
+    /**
+     * @param Ticket $ticket
+     * @param EventProduct $event
+     * @param string $scannerIp
+     * @return TicketCheckInResult
+     * @babok FR-404
+     * @requirement FR-404
+     */
     public function checkIn(Ticket $ticket, EventProduct $event, string $scannerIp): TicketCheckInResult
     {
         $canCheckIn = $this->canCheckIn($ticket, $event);

@@ -26,6 +26,20 @@ $start_price   = yit_get_prop( $auction_product, '_yith_auction_start_price', tr
 $start_price   = ( '' !== $start_price ) ? $start_price : '';
 $reserve_price = yit_get_prop( $auction_product, '_yith_auction_reserve_price', true );
 $reserve_price = ( '' !== $reserve_price ) ? $reserve_price : '';
+$auction_type  = yit_get_prop( $auction_product, '_yith_auction_type', true );
+$auction_type  = $auction_type ? $auction_type : 'english';
+$quantity      = yit_get_prop( $auction_product, '_yith_auction_quantity', true );
+$quantity      = ( '' !== $quantity && false !== $quantity ) ? absint( $quantity ) : 1;
+$increment_strategy = yit_get_prop( $auction_product, '_yith_auction_increment_strategy', true );
+$increment_strategy = $increment_strategy ? $increment_strategy : 'banded';
+$fixed_increment = yit_get_prop( $auction_product, '_yith_auction_fixed_increment', true );
+$fixed_increment = ( '' !== $fixed_increment && false !== $fixed_increment ) ? $fixed_increment : '1.00';
+$percentage_increment = yit_get_prop( $auction_product, '_yith_auction_percentage_increment', true );
+$percentage_increment = ( '' !== $percentage_increment && false !== $percentage_increment ) ? $percentage_increment : '10';
+$dutch_decrement = yit_get_prop( $auction_product, '_yith_auction_dutch_decrement', true );
+$dutch_decrement = ( '' !== $dutch_decrement && false !== $dutch_decrement ) ? $dutch_decrement : '1.00';
+$dutch_interval = yit_get_prop( $auction_product, '_yith_auction_dutch_interval', true );
+$dutch_interval = ( '' !== $dutch_interval && false !== $dutch_interval ) ? absint( $dutch_interval ) : 60;
 
 $bid_increment_mgr = YITH_WCACT_Bid_Increment::get_instance();
 $use_global        = $bid_increment_mgr->product_uses_global( $post_id );
@@ -41,23 +55,70 @@ echo '<p class="form-field wc_auction_dates">
 						title="YYYY-MM-DD hh:mm:ss">
 		</p>';
 
+echo '<p class="form-field _yith_auction_type_field">
+    <label for="_yith_auction_type">' . esc_html__( 'Auction Type', 'yith-auctions-for-woocommerce' ) . '</label>
+    <select name="_yith_auction_type" id="_yith_auction_type">
+        <option value="english" ' . selected( $auction_type, 'english', false ) . '>' . esc_html__( 'English (ascending)', 'yith-auctions-for-woocommerce' ) . '</option>
+        <option value="dutch" ' . selected( $auction_type, 'dutch', false ) . '>' . esc_html__( 'Dutch (descending)', 'yith-auctions-for-woocommerce' ) . '</option>
+    </select>
+    <span class="description">' . esc_html__( 'English: highest bid wins. Dutch: price drops until a max bid meets current price.', 'yith-auctions-for-woocommerce' ) . '</span>
+</p>';
+
+echo '<p class="form-field _yith_auction_quantity_field">
+    <label for="_yith_auction_quantity">' . esc_html__( 'Quantity (units)', 'yith-auctions-for-woocommerce' ) . '</label>
+    <input type="number" step="1" min="1" name="_yith_auction_quantity" id="_yith_auction_quantity" value="' . esc_attr( $quantity ) . '" />
+    <span class="description">' . esc_html__( 'Number of identical units in this auction (X of Y).', 'yith-auctions-for-woocommerce' ) . '</span>
+</p>';
+
 // Starting Bid (minimum bid)
 echo '<p class="form-field _yith_auction_start_price_field">
     <label for="_yith_auction_start_price">' . esc_html__( 'Starting Bid', 'yith-auctions-for-woocommerce' ) . '</label>
-    <input type="number" step="0.01" min="0" name="_yith_auction_start_price" id="_yith_auction_start_price" value="' . esc_attr( $start_price ) . '" placeholder="' . esc_attr__( 'Minimum opening bid', 'yith-auctions-for-woocommerce' ) . '" />
-    <span class="description">' . esc_html__( 'The minimum amount for the first bid on this auction.', 'yith-auctions-for-woocommerce' ) . '</span>
+    <input type="number" step="0.01" min="0" name="_yith_auction_start_price" id="_yith_auction_start_price" value="' . esc_attr( $start_price ) . '" placeholder="' . esc_attr__( 'Minimum opening bid / Dutch start price', 'yith-auctions-for-woocommerce' ) . '" />
+    <span class="description">' . esc_html__( 'English: minimum opening bid. Dutch: starting/high price.', 'yith-auctions-for-woocommerce' ) . '</span>
 </p>';
 
 // Reserve Price
 echo '<p class="form-field _yith_auction_reserve_price_field">
-    <label for="_yith_auction_reserve_price">' . esc_html__( 'Reserve Price', 'yith-auctions-for-woocommerce' ) . '</label>
-    <input type="number" step="0.01" min="0" name="_yith_auction_reserve_price" id="_yith_auction_reserve_price" value="' . esc_attr( $reserve_price ) . '" placeholder="' . esc_attr__( 'Reserve price (optional)', 'yith-auctions-for-woocommerce' ) . '" />
-    <span class="description">' . esc_html__( 'If set, the auction will only complete if the highest bid meets or exceeds this price.', 'yith-auctions-for-woocommerce' ) . '</span>
+    <label for="_yith_auction_reserve_price">' . esc_html__( 'Reserve / Floor Price', 'yith-auctions-for-woocommerce' ) . '</label>
+    <input type="number" step="0.01" min="0" name="_yith_auction_reserve_price" id="_yith_auction_reserve_price" value="' . esc_attr( $reserve_price ) . '" placeholder="' . esc_attr__( 'Reserve/floor price (optional)', 'yith-auctions-for-woocommerce' ) . '" />
+    <span class="description">' . esc_html__( 'English: reserve must be met to sell. Dutch: reserve is the floor; auction ends unsold at floor.', 'yith-auctions-for-woocommerce' ) . '</span>
+</p>';
+
+echo '<p class="form-field _yith_auction_dutch_decrement_field">
+    <label for="_yith_auction_dutch_decrement">' . esc_html__( 'Dutch Decrement Amount', 'yith-auctions-for-woocommerce' ) . '</label>
+    <input type="number" step="0.01" min="0.01" name="_yith_auction_dutch_decrement" id="_yith_auction_dutch_decrement" value="' . esc_attr( $dutch_decrement ) . '" />
+    <span class="description">' . esc_html__( 'Amount the Dutch price drops each interval.', 'yith-auctions-for-woocommerce' ) . '</span>
+</p>';
+
+echo '<p class="form-field _yith_auction_dutch_interval_field">
+    <label for="_yith_auction_dutch_interval">' . esc_html__( 'Dutch Decrement Interval (seconds)', 'yith-auctions-for-woocommerce' ) . '</label>
+    <input type="number" step="1" min="1" name="_yith_auction_dutch_interval" id="_yith_auction_dutch_interval" value="' . esc_attr( $dutch_interval ) . '" />
+    <span class="description">' . esc_html__( 'Seconds between Dutch price drops.', 'yith-auctions-for-woocommerce' ) . '</span>
 </p>';
 
 // Bid Increment Ranges section
 echo '<div class="form-field yith-wcact-bid-increment-section">';
-echo '<h4>' . esc_html__( 'Bid Increment Ranges', 'yith-auctions-for-woocommerce' ) . '</h4>';
+echo '<h4>' . esc_html__( 'Bid Increment Settings', 'yith-auctions-for-woocommerce' ) . '</h4>';
+
+echo '<p class="form-field _yith_auction_increment_strategy_field">
+    <label for="_yith_auction_increment_strategy">' . esc_html__( 'Increment Strategy', 'yith-auctions-for-woocommerce' ) . '</label>
+    <select name="_yith_auction_increment_strategy" id="_yith_auction_increment_strategy">
+        <option value="banded" ' . selected( $increment_strategy, 'banded', false ) . '>' . esc_html__( 'Banded (by current price range)', 'yith-auctions-for-woocommerce' ) . '</option>
+        <option value="fixed" ' . selected( $increment_strategy, 'fixed', false ) . '>' . esc_html__( 'Fixed amount', 'yith-auctions-for-woocommerce' ) . '</option>
+        <option value="percentage" ' . selected( $increment_strategy, 'percentage', false ) . '>' . esc_html__( 'Percentage of current price', 'yith-auctions-for-woocommerce' ) . '</option>
+    </select>
+    <span class="description">' . esc_html__( 'Used for English auctions. Banded uses ranges below (e.g. $1 < 100, $5 >= 100, $20 >= 1000).', 'yith-auctions-for-woocommerce' ) . '</span>
+</p>';
+
+echo '<p class="form-field _yith_auction_fixed_increment_field">
+    <label for="_yith_auction_fixed_increment">' . esc_html__( 'Fixed Increment Amount', 'yith-auctions-for-woocommerce' ) . '</label>
+    <input type="number" step="0.01" min="0.01" name="_yith_auction_fixed_increment" id="_yith_auction_fixed_increment" value="' . esc_attr( $fixed_increment ) . '" />
+</p>';
+
+echo '<p class="form-field _yith_auction_percentage_increment_field">
+    <label for="_yith_auction_percentage_increment">' . esc_html__( 'Percentage Increment (%)', 'yith-auctions-for-woocommerce' ) . '</label>
+    <input type="number" step="0.01" min="0.01" name="_yith_auction_percentage_increment" id="_yith_auction_percentage_increment" value="' . esc_attr( $percentage_increment ) . '" />
+</p>';
 
 // Use Global checkbox
 $checked = $use_global ? 'checked="checked"' : '';
