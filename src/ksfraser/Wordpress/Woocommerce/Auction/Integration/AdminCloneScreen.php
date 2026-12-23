@@ -95,22 +95,26 @@ final class AdminCloneScreen
 
         $stockType = $stockTypeRaw === 'clearance' ? StockType::clearance() : StockType::regular();
 
-        // Validate source
-        $this->cloner->validateSourceProduct($sourceData);
+        try {
+            // Validate source
+            $this->cloner->validateSourceProduct($sourceData);
 
-        // Map fields and set auction meta
-        $productData = $this->cloner->mapProductData($sourceData, $stockType);
-        $productData = $this->cloner->setAuctionMeta(
-            $productData,
-            $startTime,
-            $endTime,
-            $startPrice,
-            $reservePrice > 0 ? $reservePrice : null
-        );
+            // Map fields and set auction meta
+            $productData = $this->cloner->mapProductData($sourceData, $stockType);
+            $productData = $this->cloner->setAuctionMeta(
+                $productData,
+                $startTime,
+                $endTime,
+                $startPrice,
+                $reservePrice > 0 ? $reservePrice : null
+            );
 
-        // Prepare inventory hold (regular stock only)
-        if ($stockType->isRegular() && $holdQuantity > 0) {
-            $productData = $this->cloner->prepareInventoryHold($productData, $stockType, $holdQuantity);
+            // Prepare inventory hold (regular stock only)
+            if ($stockType->isRegular() && $holdQuantity > 0) {
+                $productData = $this->cloner->prepareInventoryHold($productData, $stockType, $holdQuantity);
+            }
+        } catch (\InvalidArgumentException $e) {
+            wp_die(esc_html($e->getMessage()), esc_html__('Clone to Auction Error', 'woocommerce-auction'), ['response' => 400, 'back_link' => true]);
         }
 
         // Insert cloned product
