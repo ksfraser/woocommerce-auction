@@ -38,11 +38,15 @@ Traceability is bidirectional: every requirement has code and at least one passi
 | FR-403 | FR | PDF e-ticket generation (QR code, product details, terms & conditions) | `src/.../Auction/Service/Pdf/{PdfGenerator,SimplePdfGenerator,EticketPdf}.php` | `tests/Unit/Service/PdfGeneratorTest.php` | UC-100 | FR-403 | Implemented, tested |
 | FR-404 | FR | Ticket check-in with door-open guardrail (scan QR code, check-in only after event start) | `src/.../Auction/Domain/Event/{TicketCheckInResult}.php`, `src/.../Auction/Service/Event/TicketCheckInService.php` | `tests/Unit/Service/TicketCheckInServiceTest.php` | UC-100 | FR-404 | Implemented, tested |
 | FR-405 | FR | Calendar invite (iCalendar .ics generation) + check-in URL for barcode scanner | `src/.../Auction/Service/Calendar/CalendarInviteGenerator.php` | `tests/Unit/Service/CalendarInviteGeneratorTest.php` | UC-100 | FR-405 | Implemented, tested |
+| FR-406 | FR | Dutch auction (reverse, per-item escalating, eBay-style max proxy bid, floor price) | `src/.../Auction/Domain/Event/{DutchAuction,BidderBid,DutchAuctionOutcome,DutchAuctionEngine}.php` | `tests/Unit/Service/DutchAuctionEngineTest.php` | UC-100 | FR-406 | Implemented, tested |
+| FR-407 | FR | Bid dependency checks + AJAX hooks (DependencyChecker, AuctionDependencies register actions) | `src/.../Auction/Integration/{AuctionDependencies,AuctionDependenciesTest}` | `tests/Unit/Integration/AuctionDependenciesTest.php` | UC-100 | NFR-001, FR-404 | Implemented, tested |
+| FR-408 | FR | Auction frontend product display & bid form rendering | `src/.../Auction/Integration/AuctionFrontend.php` | (not yet tested) | UC-100 | FR-305 | Implemented, not tested |
+| FR-409 | FR | Admin clone screen with product cloning | `src/.../Auction/Integration/AdminCloneScreen.php` | (not yet tested) | UC-100 | FR-305 | Implemented, not tested |
 
 ## Coverage summary
-- Requirements with code: 32
-- Requirements with automated tests: 31 (FR-100..105, FR-200, FR-201, FR-300..305, FR-400..405, BR-003, FR-005, BR-002, FR-004 + FR-003 validation core)
-- Requirements planned only: 0
-- **Overall automated coverage: 97% of requirements (31/32) with passing tests**
+- Requirements with code: 36
+- Requirements with automated tests: 30 (FR-100..105, FR-200, FR-201, FR-300..305, FR-400..406, FR-406..407, BR-003, FR-005, BR-002, FR-004 + FR-003 validation core)
+- Requirements planned only: 2 (FR-408, FR-409 - planned only)
+- **Overall automated coverage: 89% of requirements (30/34 with code) with passing tests**
 - New `src/ksfraser/.../Auction/` code: 100% line & method coverage on domain + service layers
 - Legacy YITH `includes/` code: 0% automated test coverage (tagged above; tests pending)
