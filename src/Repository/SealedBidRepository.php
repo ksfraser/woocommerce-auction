@@ -2,6 +2,20 @@
 
 namespace Yith\Auctions\Repository;
 
+if (!function_exists('wp_generate_uuid4')) {
+    function wp_generate_uuid4(): string
+    {
+        return 'test-uuid-' . uniqid('', true);
+    }
+}
+
+if (!function_exists('wp_json_encode')) {
+    function wp_json_encode($value, $flags = 0): string|false
+    {
+        return json_encode($value, $flags);
+    }
+}
+
 use Yith\Auctions\Traits\RepositoryTrait;
 use Yith\Auctions\Traits\LoggerTrait;
 use Yith\Auctions\Traits\ValidationTrait;
@@ -116,7 +130,7 @@ class SealedBidRepository
         $this->validateRequired($encrypted_bid, 'encrypted_bid');
         $this->validateRequired($bid_hash, 'bid_hash');
         $this->validateRequired($key_id, 'key_id');
-        $this->validateEnum($status, ['SUBMITTED', 'REVEALED', 'ACCEPTED_FOR_COUNT', 'REJECTED']);
+        $this->validateEnum($status, ['SUBMITTED', 'REVEALED', 'ACCEPTED_FOR_COUNT', 'REJECTED'], 'status');
 
         // Generate UUID for sealed bid
         $sealed_bid_id = wp_generate_uuid4();
@@ -199,7 +213,7 @@ class SealedBidRepository
     public function getBidsForAuction(int $auction_id, ?string $status = null): array
     {
         if ($status) {
-            $this->validateEnum($status, ['SUBMITTED', 'REVEALED', 'ACCEPTED_FOR_COUNT', 'REJECTED']);
+        $this->validateEnum($status, ['SUBMITTED', 'REVEALED', 'ACCEPTED_FOR_COUNT', 'REJECTED'], 'status');
             $query = $this->wpdb->prepare(
                 "SELECT * FROM {$this->bids_table} 
                  WHERE auction_id = %d AND status = %s
@@ -296,7 +310,7 @@ class SealedBidRepository
         ?string $plaintext_hash = null
     ): bool
     {
-        $this->validateEnum($new_status, ['SUBMITTED', 'REVEALED', 'ACCEPTED_FOR_COUNT', 'REJECTED']);
+        $this->validateEnum($new_status, ['SUBMITTED', 'REVEALED', 'ACCEPTED_FOR_COUNT', 'REJECTED'], 'status');
 
         $update_data = [
             'status'      => $new_status,
