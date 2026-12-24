@@ -82,11 +82,12 @@ jQuery(document).ready(function($) {
         //var target = $( e.target ); // this code get the target of the click -->  $('.bid')
         var post_data = {
             'bid': $('#_actual_bid').val(),
-            'max_bid': $('#_yith_max_bid').length ? $('#_yith_max_bid').val() : '',
-            'quantity': $('#_yith_bid_quantity').length ? $('#_yith_bid_quantity').val() : 1,
+            'max_bid': $('#ksf_wcact_max_bid').length ? $('#ksf_wcact_max_bid').val() : '',
+            'quantity': $('#ksf_wcact_bid_quantity').length ? $('#ksf_wcact_bid_quantity').val() : 1,
             'product' : $('#time').data('product'),
             //security: object.search_post_nonce,
-            action: 'yith_wcact_add_bid'
+            action: 'ksf_wcact_add_bid',
+            security: object.nonce || ''
         };
 
         $.ajax({
@@ -96,11 +97,11 @@ jQuery(document).ready(function($) {
             success : function ( response ) {
                 if ( response.bid_accepted === false ) {
                     // Remove any previous error message
-                    $( '#yith-wcact-bid-error' ).remove();
+                    $( '#ksf-wcact-bid-error' ).remove();
 
                     var msg = response.message || 'Your bid was too low.';
-                    $( '#yith-wcact-form-bid' ).after(
-                        '<div id="yith-wcact-bid-error" class="yith-wcact-bid-error">' + $('<span>').text(msg).html() + '</div>'
+                    $( '#ksf-wcact-form-bid' ).after(
+                        '<div id="ksf-wcact-bid-error" class="ksf-wcact-bid-error">' + $('<span>').text(msg).html() + '</div>'
                     );
 
                     // Update the input to the minimum allowed bid
@@ -127,7 +128,7 @@ jQuery(document).ready(function($) {
         }
     });
 
-    $( '.yith_auction_datetime' ).each( function ( index ) {
+    $( '.ksf-wcact-auction-datetime' ).each( function ( index ) {
         var datetime     = $( this ).text();
         datetime = datetime+'Z';
         /*  //datetime = datetime.replace(/-/g,'/');

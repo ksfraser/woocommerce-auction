@@ -2,7 +2,7 @@ jQuery(document).ready(function($) {
     $('.date_auction').each(function(index){
 
         var timer;
-        var product = parseInt($(this).data('yith-product'));
+        var product = parseInt($(this).data('ksf-product'));
 
         var utcSeconds =  parseInt($(this).text());
         var b = new Date();
@@ -51,7 +51,8 @@ jQuery(document).ready(function($) {
             'bid': $('#_actual_bid').val(),
             'product' : $('#time').data('product'),
             //security: object.search_post_nonce,
-            action: 'yith_wcact_add_bid'
+            action: 'ksf_wcact_add_bid',
+            security: object.nonce || ''
         };
 
         $.ajax({

@@ -18,8 +18,8 @@ final class ProductTypeRegistration
 {
     public function register(): void
     {
-        if (!class_alias(AuctionProduct::class, 'WC_Product_Auction') && !class_exists('WC_Product_Auction', false)) {
-            // Alias already defined by another boot.
+        if (!class_exists('WC_Product_Auction', false)) {
+            class_alias(AuctionProduct::class, 'WC_Product_Auction');
         }
 
         add_filter('woocommerce_product_class', array($this, 'productClass'), 10, 2);

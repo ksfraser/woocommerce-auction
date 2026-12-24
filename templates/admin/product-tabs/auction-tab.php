@@ -7,41 +7,42 @@
  * It is also available through the world-wide-web at this URL:
  * http://www.gnu.org/licenses/gpl-3.0.txt
  */
-if ( !defined( 'YITH_WCACT_VERSION' ) ) {
+if ( !defined( 'KSF_WCACT_VERSION' ) ) {
     exit( 'Direct access forbidden.' );
 }
 
 $post_id = $post->ID;
 $auction_product = wc_get_product($post_id);
 
-do_action('yith_before_auction_tab',$post_id);
+do_action('ksf_wcact_before_auction_tab',$post_id);
+echo '<div id="auction_product_data" class="panel woocommerce_options_panel">';
 
-$from_auction = ( $datetime = yit_get_prop($auction_product,'_yith_auction_for',true) ) ? absint( $datetime ) : '';
+$from_auction = ( $datetime = get_post_meta($post_id,'_yith_auction_for',true) ) ? absint( $datetime ) : '';
 $from_auction = $from_auction ? get_date_from_gmt( date( 'Y-m-d H:i:s', $from_auction ) ) : '';
-$to_auction   = ( $datetime = yit_get_prop($auction_product,'_yith_auction_to',true) ) ? absint( $datetime ) : '';
+$to_auction   = ( $datetime = get_post_meta($post_id,'_yith_auction_to',true) ) ? absint( $datetime ) : '';
 $to_auction   = $to_auction ? get_date_from_gmt( date( 'Y-m-d H:i:s', $to_auction ) ) : '';
 
 // Get stored values for new fields
-$start_price   = yit_get_prop( $auction_product, '_yith_auction_start_price', true );
+$start_price   = get_post_meta( $post_id, '_yith_auction_start_price', true );
 $start_price   = ( '' !== $start_price ) ? $start_price : '';
-$reserve_price = yit_get_prop( $auction_product, '_yith_auction_reserve_price', true );
+$reserve_price = get_post_meta( $post_id, '_yith_auction_reserve_price', true );
 $reserve_price = ( '' !== $reserve_price ) ? $reserve_price : '';
-$auction_type  = yit_get_prop( $auction_product, '_yith_auction_type', true );
+$auction_type  = get_post_meta( $post_id, '_yith_auction_type', true );
 $auction_type  = $auction_type ? $auction_type : 'english';
-$quantity      = yit_get_prop( $auction_product, '_yith_auction_quantity', true );
+$quantity      = get_post_meta( $post_id, '_yith_auction_quantity', true );
 $quantity      = ( '' !== $quantity && false !== $quantity ) ? absint( $quantity ) : 1;
-$increment_strategy = yit_get_prop( $auction_product, '_yith_auction_increment_strategy', true );
+$increment_strategy = get_post_meta( $post_id, '_yith_auction_increment_strategy', true );
 $increment_strategy = $increment_strategy ? $increment_strategy : 'banded';
-$fixed_increment = yit_get_prop( $auction_product, '_yith_auction_fixed_increment', true );
+$fixed_increment = get_post_meta( $post_id, '_yith_auction_fixed_increment', true );
 $fixed_increment = ( '' !== $fixed_increment && false !== $fixed_increment ) ? $fixed_increment : '1.00';
-$percentage_increment = yit_get_prop( $auction_product, '_yith_auction_percentage_increment', true );
+$percentage_increment = get_post_meta( $post_id, '_yith_auction_percentage_increment', true );
 $percentage_increment = ( '' !== $percentage_increment && false !== $percentage_increment ) ? $percentage_increment : '10';
-$dutch_decrement = yit_get_prop( $auction_product, '_yith_auction_dutch_decrement', true );
+$dutch_decrement = get_post_meta( $post_id, '_yith_auction_dutch_decrement', true );
 $dutch_decrement = ( '' !== $dutch_decrement && false !== $dutch_decrement ) ? $dutch_decrement : '1.00';
-$dutch_interval = yit_get_prop( $auction_product, '_yith_auction_dutch_interval', true );
+$dutch_interval = get_post_meta( $post_id, '_yith_auction_dutch_interval', true );
 $dutch_interval = ( '' !== $dutch_interval && false !== $dutch_interval ) ? absint( $dutch_interval ) : 60;
 
-$bid_increment_mgr = YITH_WCACT_Bid_Increment::get_instance();
+$bid_increment_mgr = new \ksfraser\Wordpress\Woocommerce\Auction\Repository\BidIncrementRangeRepository();
 $use_global        = $bid_increment_mgr->product_uses_global( $post_id );
 $product_ranges    = $bid_increment_mgr->get_ranges( $post_id );
 
@@ -130,8 +131,8 @@ echo '<p class="form-field _yith_auction_bid_increment_use_global_field">
 
 // Product-specific ranges table (hidden if using global)
 $display_style = $use_global ? 'display:none;' : '';
-echo '<div id="yith-wcact-product-bid-increments" style="' . esc_attr( $display_style ) . '">';
-echo '<table class="widefat yith-wcact-bid-increment-table">';
+echo '<div id="ksf-wcact-product-bid-increments" style="' . esc_attr( $display_style ) . '">';
+echo '<table class="widefat ksf-wcact-bid-increment-table">';
 echo '<thead><tr>
     <th>' . esc_html__( 'From Price', 'yith-auctions-for-woocommerce' ) . '</th>
     <th>' . esc_html__( 'Increment', 'yith-auctions-for-woocommerce' ) . '</th>
@@ -144,25 +145,26 @@ if ( ! empty( $product_ranges ) ) {
         echo '<tr>
             <td><input type="number" step="0.01" min="0" name="_yith_bid_increment_from_price[]" value="' . esc_attr( $range->from_price ) . '" /></td>
             <td><input type="number" step="0.01" min="0.01" name="_yith_bid_increment_amount[]" value="' . esc_attr( $range->increment ) . '" /></td>
-            <td><button type="button" class="button yith-wcact-remove-row">' . esc_html__( 'Remove', 'yith-auctions-for-woocommerce' ) . '</button></td>
+            <td><button type="button" class="button ksf-wcact-remove-row">' . esc_html__( 'Remove', 'yith-auctions-for-woocommerce' ) . '</button></td>
         </tr>';
     }
 } else {
     echo '<tr>
         <td><input type="number" step="0.01" min="0" name="_yith_bid_increment_from_price[]" value="0.00" /></td>
         <td><input type="number" step="0.01" min="0.01" name="_yith_bid_increment_amount[]" value="1.00" /></td>
-        <td><button type="button" class="button yith-wcact-remove-row">' . esc_html__( 'Remove', 'yith-auctions-for-woocommerce' ) . '</button></td>
+        <td><button type="button" class="button ksf-wcact-remove-row">' . esc_html__( 'Remove', 'yith-auctions-for-woocommerce' ) . '</button></td>
     </tr>';
 }
 
 echo '</tbody>';
 echo '<tfoot><tr><td colspan="3">
-    <button type="button" class="button button-primary yith-wcact-add-row">' . esc_html__( 'Add Range', 'yith-auctions-for-woocommerce' ) . '</button>
-    <button type="button" class="button yith-wcact-copy-global" data-product-id="' . esc_attr( $post_id ) . '">' . esc_html__( 'Copy from Global', 'yith-auctions-for-woocommerce' ) . '</button>
+    <button type="button" class="button button-primary ksf-wcact-add-row">' . esc_html__( 'Add Range', 'yith-auctions-for-woocommerce' ) . '</button>
+    <button type="button" class="button ksf-wcact-copy-global" data-product-id="' . esc_attr( $post_id ) . '">' . esc_html__( 'Copy from Global', 'yith-auctions-for-woocommerce' ) . '</button>
 </td></tr></tfoot>';
 echo '</table>';
 echo '<p class="description">' . esc_html__( 'From Price: minimum current bid for this range. Increment: minimum required bid increase.', 'yith-auctions-for-woocommerce' ) . '</p>';
 echo '</div>'; // #yith-wcact-product-bid-increments
 echo '</div>'; // .yith-wcact-bid-increment-section
 
-do_action('yith_after_auction_tab',$post_id);
+do_action('ksf_wcact_after_auction_tab',$post_id);
+echo '</div>';

@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace ksfraser\Wordpress\Woocommerce\Auction\Integration;
 
+use ksfraser\Wordpress\Woocommerce\Auction\Database\AuctionSchemaInstaller;
+use ksfraser\Wordpress\Woocommerce\Auction\Domain\BidValidator;
+use ksfraser\Wordpress\Woocommerce\Auction\Integration\Plugin\JsBootstrap;
+use ksfraser\Wordpress\Woocommerce\Auction\Repository\BidIncrementRangeRepository;
+use ksfraser\Wordpress\Woocommerce\Auction\Repository\BidRepository;
+
 /**
  * Bootstraps the auction plugin through injected WordPress hooks.
  *
  * @requirement FR-001
+ * @babok FR-001
  */
 final class Plugin
 {
@@ -44,38 +51,29 @@ final class Plugin
                 add_action($hook, $callback, $priority, $acceptedArgs);
             },
             static function () use ($pluginFile): void {
-                require_once dirname($pluginFile) . '/includes/legacy-bootstrap.php';
+                load_plugin_textdomain('yith-auctions-for-woocommerce', false, dirname(plugin_basename($pluginFile)) . '/languages/');
+                (new AuctionSchemaInstaller())->install();
 
-                // Register PSR-4 admin integration after legacy bootstrap
-                if (class_exists(\ksfraser\Wordpress\Woocommerce\Auction\Integration\AdminCloneScreen::class)) {
-                    $cloneScreen = new \ksfraser\Wordpress\Woocommerce\Auction\Integration\AdminCloneScreen(
-                        new \ksfraser\Wordpress\Woocommerce\Auction\Service\ProductCloner()
-                    );
-                    $cloneScreen->register();
+                $validator = new BidValidator();
+                $bidRepository = new BidRepository();
+                $incrementRepository = new BidIncrementRangeRepository();
+
+                (new ProductTypeRegistration())->register();
+                (new AuctionAdmin($validator, $bidRepository, $incrementRepository))->register();
+                (new AuctionFrontend($validator, $bidRepository))->register();
+                (new AuctionAjaxHandler($validator, $bidRepository))->register();
+                (new FinishAuctionIntegration($bidRepository))->register();
+                (new MyAuctionsIntegration())->register();
+
+                if (class_exists(AdminCloneScreen::class)) {
+                    (new AdminCloneScreen(new \ksfraser\Wordpress\Woocommerce\Auction\Service\ProductCloner()))->register();
                 }
-
-                // Register 2nd confirmation screen for multi-item bids
-                if (class_exists(\ksfraser\Wordpress\Woocommerce\Auction\Integration\ConfirmationScreenIntegration::class)) {
-                    $confirmationScreen = new \ksfraser\Wordpress\Woocommerce\Auction\Integration\ConfirmationScreenIntegration();
-                    $confirmationScreen->register();
+                if (class_exists(ConfirmationScreenIntegration::class)) {
+                    (new ConfirmationScreenIntegration())->register();
                 }
-
-                // Register auction dependencies (dependency checks + AJAX hooks)
-                if (class_exists(\ksfraser\Wordpress\Woocommerce\Auction\Integration\AuctionDependencies::class)) {
-                    $auctionDeps = new \ksfraser\Wordpress\Woocommerce\Auction\Integration\AuctionDependencies();
-                    $auctionDeps->register();
+                if (class_exists(JsBootstrap::class)) {
+                    (new JsBootstrap())->register();
                 }
-
-                // Register auction admin (admin pages, settings, product tabs)
-                if (class_exists(\ksfraser\Wordpress\Woocommerce\Auction\Integration\AuctionAdmin::class)) {
-                    $admin = new \ksfraser\Wordpress\Woocommerce\Auction\Integration\AuctionAdmin(
-                        new \ksfraser\Wordpress\Woocommerce\Auction\Domain\BidValidator(),
-                        new \ksfraser\Wordpress\Woocommerce\Auction\Repository\BidRepository()
-                    );
-                    $admin->register();
-                }
-
-                // TODO: wire AuctionFrontend hooks (class currently has no register()).
             }
         );
 
@@ -96,11 +94,6 @@ final class Plugin
         }
 
         ($this->loadLegacy)();
-
-        // Register PSR-4 JS assets after legacy bootstrap
-        if (class_exists(\ksfraser\Wordpress\Woocommerce\Auction\Integration\Plugin\JsBootstrap::class)) {
-            (new \ksfraser\Wordpress\Woocommerce\Auction\Integration\Plugin\JsBootstrap())->register();
-        }
     }
 
     public function renderMissingDependenciesNotice(): void

@@ -10,31 +10,31 @@ jQuery(document).ready(function($) {
     // Toggle product bid increment ranges when "Use Global" checkbox changes
     $(document).on('change', '#_yith_auction_bid_increment_use_global', function() {
         if ($(this).is(':checked')) {
-            $('#yith-wcact-product-bid-increments').hide();
+            $('#ksf-wcact-product-bid-increments').hide();
         } else {
-            $('#yith-wcact-product-bid-increments').show();
+            $('#ksf-wcact-product-bid-increments').show();
         }
     });
 
     // Add a new row to any bid increment ranges table
-    $(document).on('click', '.yith-wcact-add-row', function(e) {
+    $(document).on('click', '.ksf-wcact-add-row', function(e) {
         e.preventDefault();
         var $table = $(this).closest('table');
         var $tbody = $table.find('tbody');
-        var isGlobal = $table.attr('id') === 'yith-wcact-global-bid-increments';
+        var isGlobal = $table.attr('id') === 'ksf-wcact-global-bid-increments';
         var fromName = isGlobal ? '_yith_global_bid_increment_from_price[]' : '_yith_bid_increment_from_price[]';
         var incName  = isGlobal ? '_yith_global_bid_increment_amount[]' : '_yith_bid_increment_amount[]';
 
         var newRow = '<tr>' +
             '<td><input type="number" step="0.01" min="0" name="' + fromName + '" value="0.00" /></td>' +
             '<td><input type="number" step="0.01" min="0.01" name="' + incName + '" value="1.00" /></td>' +
-            '<td><button type="button" class="button yith-wcact-remove-row">Remove</button></td>' +
+            '<td><button type="button" class="button ksf-wcact-remove-row">Remove</button></td>' +
             '</tr>';
         $tbody.append(newRow);
     });
 
     // Remove a row from bid increment ranges table
-    $(document).on('click', '.yith-wcact-remove-row', function(e) {
+    $(document).on('click', '.ksf-wcact-remove-row', function(e) {
         e.preventDefault();
         var $tbody = $(this).closest('tbody');
         if ($tbody.find('tr').length > 1) {
@@ -43,7 +43,7 @@ jQuery(document).ready(function($) {
     });
 
     // Copy global bid increment ranges to this product
-    $(document).on('click', '.yith-wcact-copy-global', function(e) {
+    $(document).on('click', '.ksf-wcact-copy-global', function(e) {
         e.preventDefault();
         var productId = $(this).data('product-id');
         var $table = $(this).closest('table');
@@ -53,7 +53,7 @@ jQuery(document).ready(function($) {
             type: 'POST',
             url: object.ajaxurl,
             data: {
-                action: 'yith_wcact_copy_global_increments',
+                action: 'ksf_wcact_copy_global_increments',
                 product_id: productId
             },
             success: function(response) {
@@ -63,7 +63,7 @@ jQuery(document).ready(function($) {
                         var row = '<tr>' +
                             '<td><input type="number" step="0.01" min="0" name="_yith_bid_increment_from_price[]" value="' + range.from_price + '" /></td>' +
                             '<td><input type="number" step="0.01" min="0.01" name="_yith_bid_increment_amount[]" value="' + range.increment + '" /></td>' +
-                            '<td><button type="button" class="button yith-wcact-remove-row">Remove</button></td>' +
+                            '<td><button type="button" class="button ksf-wcact-remove-row">Remove</button></td>' +
                             '</tr>';
                         $tbody.append(row);
                     });

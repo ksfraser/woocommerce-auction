@@ -1,5 +1,5 @@
 <?php
-$auction_finish = ($datetime = yit_get_prop($product, '_yith_auction_to', true)) ? $datetime : NULL;
+$auction_finish = ($datetime = get_post_meta($product->get_id(), '_yith_auction_to', true)) ? $datetime : NULL;
 $date = strtotime('now');
 $total = $auction_finish - $date;
 ?>
@@ -15,7 +15,7 @@ $total = $auction_finish - $date;
 </div>
 <div id="auction_end">
     <label
-        for="_yith_auction_end"><?php _e('Auction end: ', 'yith-auctions-for-woocommerce') ?></label>
+        for="ksf_wcact_auction_end"><?php _e('Auction end: ', 'yith-auctions-for-woocommerce') ?></label>
     <?php
     $auction_end_formatted = date(wc_date_format() . ' ' . wc_time_format(), $auction_finish);
     ?>

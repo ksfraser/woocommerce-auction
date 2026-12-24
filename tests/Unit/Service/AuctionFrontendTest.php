@@ -38,6 +38,7 @@ class AuctionFrontendTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $GLOBALS['wp_current_user_id'] = 0;
 
         $this->wpdb = Mockery::mock('wpdb');
         $this->wpdb->prefix = 'wp_';

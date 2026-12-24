@@ -48,6 +48,31 @@ if ( ! defined( 'WcAuction_VERSION' ) ) {
     define( 'WcAuction_VERSION', '1.2.4' );
 }
 
+if ( ! defined( 'KSF_WCACT_VERSION' ) ) {
+    define( 'KSF_WCACT_VERSION', '1.2.4' );
+}
+if ( ! defined( 'KSF_WCACT_FILE' ) ) {
+    define( 'KSF_WCACT_FILE', dirname( __DIR__ ) . '/init.php' );
+}
+if ( ! defined( 'KSF_WCACT_PATH' ) ) {
+    define( 'KSF_WCACT_PATH', dirname( __DIR__ ) . '/' );
+}
+if ( ! defined( 'KSF_WCACT_URL' ) ) {
+    define( 'KSF_WCACT_URL', '' );
+}
+if ( ! defined( 'KSF_WCACT_ASSETS_URL' ) ) {
+    define( 'KSF_WCACT_ASSETS_URL', KSF_WCACT_URL . 'assets/' );
+}
+if ( ! defined( 'KSF_WCACT_TEMPLATE_PATH' ) ) {
+    define( 'KSF_WCACT_TEMPLATE_PATH', KSF_WCACT_PATH . 'templates/' );
+}
+if ( ! defined( 'KSF_WCACT_WC_TEMPLATE_PATH' ) ) {
+    define( 'KSF_WCACT_WC_TEMPLATE_PATH', KSF_WCACT_PATH . 'templates/woocommerce/' );
+}
+if ( ! defined( 'KSF_WCACT_OPTIONS_PATH' ) ) {
+    define( 'KSF_WCACT_OPTIONS_PATH', KSF_WCACT_PATH . 'panel' );
+}
+
 if ( ! defined( 'YITH_WCACT_VERSION' ) ) {
     define( 'YITH_WCACT_VERSION', '1.2.4' );
 }
@@ -498,6 +523,22 @@ if ( ! function_exists( 'esc_attr_e' ) ) {
     }
 }
 
+if ( ! function_exists( 'get_posts' ) ) {
+    function get_posts( $args = array() ) {
+        return array();
+    }
+}
+
+if ( ! function_exists( 'wp_nonce_field' ) ) {
+    function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $echo = true ) {
+        $field = '<input type="hidden" id="' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" value="" />';
+        if ( $echo ) {
+            echo $field;
+        }
+        return $field;
+    }
+}
+
 if ( ! function_exists( 'current_time' ) ) {
     function current_time( $type = 'mysql', $gmt = 0 ) {
         return date( $type === 'timestamp' ? 'U' : 'Y-m-d H:i:s' );
@@ -522,6 +563,12 @@ if ( ! function_exists( '_e' ) ) {
     }
 }
 
+
+if ( ! function_exists( 'esc_html_e' ) ) {
+    function esc_html_e( $text, $domain = 'default' ) {
+        echo esc_html( $text );
+    }
+}
 
 if ( ! function_exists( 'esc_html__' ) ) {
     function esc_html__( $text, $domain = 'default' ) {

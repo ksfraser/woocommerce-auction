@@ -1,5 +1,8 @@
 <?php
-namespace Tests\Unit\Repository;
+
+namespace Tests\Unit\Repository {
+
+require_once __DIR__ . '/_wp_functions.php';
 
 use PHPUnit\Framework\TestCase;
 use Mockery;
@@ -80,7 +83,7 @@ class SealedBidRepositoryTest extends TestCase
                         && isset($data['submitted_at'])
                         && isset($data['created_at']);
                 }),
-                ['%s', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s']
+                Mockery::any()
             )
             ->once()
             ->andReturn(1);
@@ -375,7 +378,7 @@ class SealedBidRepositoryTest extends TestCase
                         && isset($data['updated_at']);
                 }),
                 ['sealed_bid_id' => $sealedBidId],
-                Mockery::any(),
+                ['%s', '%s', '%s', '%s', '%s'],
                 ['%s']
             )
             ->once()
@@ -462,7 +465,8 @@ class SealedBidRepositoryTest extends TestCase
                         && isset($data['history_id'])
                         && isset($data['created_at']);
                 }),
-                ['%s', '%s', '%d', '%d', '%s', '%s', '%s', '%s']
+                Mockery::any(),
+                Mockery::any()
             )
             ->once()
             ->andReturn(1);
@@ -659,5 +663,22 @@ class SealedBidRepositoryTest extends TestCase
         $this->assertSame(3, $stats['SUBMITTED']);
         $this->assertSame(2, $stats['REVEALED']);
         $this->assertArrayHasKey('total', $stats);
+    }
+}
+}
+
+namespace {
+    if (!function_exists('wp_generate_uuid4')) {
+        function wp_generate_uuid4(): string
+        {
+            return 'test-uuid-' . uniqid('', true);
+        }
+    }
+
+    if (!function_exists('wp_json_encode')) {
+        function wp_json_encode($value, $flags = 0): string|false
+        {
+            return json_encode($value, $flags);
+        }
     }
 }

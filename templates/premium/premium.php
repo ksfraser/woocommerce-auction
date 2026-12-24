@@ -30,34 +30,34 @@
         background-position: 15% 100%;
     }
     .section:nth-child(2){
-        background-image: url(<?php echo YITH_WCACT_ASSETS_URL ?>images/01-bg.png);
+        background-image: url(<?php echo KSF_WCACT_ASSETS_URL ?>images/01-bg.png);
     }
     .section:nth-child(3){
-        background-image: url(<?php echo YITH_WCACT_ASSETS_URL ?>images/02-bg.png);
+        background-image: url(<?php echo KSF_WCACT_ASSETS_URL ?>images/02-bg.png);
     }
     .section:nth-child(4){
-        background-image: url(<?php echo YITH_WCACT_ASSETS_URL ?>images/03-bg.png);
+        background-image: url(<?php echo KSF_WCACT_ASSETS_URL ?>images/03-bg.png);
     }
     .section:nth-child(5){
-        background-image: url(<?php echo YITH_WCACT_ASSETS_URL ?>images/04-bg.png);
+        background-image: url(<?php echo KSF_WCACT_ASSETS_URL ?>images/04-bg.png);
     }
     .section:nth-child(6){
-        background-image: url(<?php echo YITH_WCACT_ASSETS_URL ?>images/05-bg.png);
+        background-image: url(<?php echo KSF_WCACT_ASSETS_URL ?>images/05-bg.png);
     }
     .section:nth-child(7){
-        background-image: url(<?php echo YITH_WCACT_ASSETS_URL ?>images/06-bg.png);
+        background-image: url(<?php echo KSF_WCACT_ASSETS_URL ?>images/06-bg.png);
     }
     .section:nth-child(8){
-        background-image: url(<?php echo YITH_WCACT_ASSETS_URL ?>images/07-bg.png);
+        background-image: url(<?php echo KSF_WCACT_ASSETS_URL ?>images/07-bg.png);
     }
     .section:nth-child(9){
-        background-image: url(<?php echo YITH_WCACT_ASSETS_URL ?>images/08-bg.png);
+        background-image: url(<?php echo KSF_WCACT_ASSETS_URL ?>images/08-bg.png);
     }
     .section:nth-child(10){
-        background-image: url(<?php echo YITH_WCACT_ASSETS_URL ?>images/09-bg.png);
+        background-image: url(<?php echo KSF_WCACT_ASSETS_URL ?>images/09-bg.png);
     }
     .section:nth-child(11){
-        background-image: url(<?php echo YITH_WCACT_ASSETS_URL ?>images/10-bg.png);
+        background-image: url(<?php echo KSF_WCACT_ASSETS_URL ?>images/10-bg.png);
     }
     .section .section-title img{
         display: table-cell;
@@ -148,7 +148,7 @@
         border-radius: 6px;
         height: 60px;
         float: right;
-        background: url(<?php echo YITH_WCACT_ASSETS_URL?>images/upgrade.png) #ff643f no-repeat 13px 13px;
+        background: url(<?php echo KSF_WCACT_ASSETS_URL?>images/upgrade.png) #ff643f no-repeat 13px 13px;
         border-color: #ff643f;
         box-shadow: none;
         outline: none;
@@ -160,7 +160,7 @@
     .premium-cta a.button:active,
     .premium-cta a.button:focus{
         color: #fff;
-        background: url(<?php echo YITH_WCACT_ASSETS_URL?>images/upgrade.png) #971d00 no-repeat 13px 13px;
+        background: url(<?php echo KSF_WCACT_ASSETS_URL?>images/upgrade.png) #971d00 no-repeat 13px 13px;
         border-color: #971d00;
         box-shadow: none;
         outline: none;
@@ -247,11 +247,11 @@
         <h1><?php _e('Premium Features','yith-auctions-for-woocommerce');?></h1>
         <div class="landing-container">
             <div class="col-1">
-                <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/01.png" alt="" />
+                <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/01.png" alt="" />
             </div>
             <div class="col-2">
                 <div class="section-title">
-                    <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/01-icon.png" alt="icon 01"/>
+                    <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/01-icon.png" alt="icon 01"/>
                     <h2><?php _e('Starting price','yith-auctions-for-woocommerce');?></h2>
                 </div>
                 <p>
@@ -264,7 +264,7 @@
         <div class="landing-container">
             <div class="col-2">
                 <div class="section-title">
-                    <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/02-icon.png" alt="icon 02" />
+                    <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/02-icon.png" alt="icon 02" />
                     <h2><?php _e('Reserve price','yith-auctions-for-woocommerce');?></h2>
                 </div>
                 <p>
@@ -272,18 +272,18 @@
                 </p>
             </div>
             <div class="col-1">
-                <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/02.png" alt="" />
+                <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/02.png" alt="" />
             </div>
         </div>
     </div>
     <div class="section section-even clear">
         <div class="landing-container">
             <div class="col-1">
-                <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/03.png" alt="" />
+                <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/03.png" alt="" />
             </div>
             <div class="col-2">
                 <div class="section-title">
-                    <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/03-icon.png" alt="icon 03"/>
+                    <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/03-icon.png" alt="icon 03"/>
                     <h2><?php _e('Automatic bid up','yith-auctions-for-woocommerce');?></h2>
                 </div>
                 <p>
@@ -299,7 +299,7 @@
         <div class="landing-container">
             <div class="col-2">
                 <div class="section-title">
-                    <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/04-icon.png" alt="icon 04" />
+                    <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/04-icon.png" alt="icon 04" />
                     <h2><?php _e('Direct selling','yith-auctions-for-woocommerce');?></h2>
                 </div>
                 <p>
@@ -310,18 +310,18 @@
                 </p>
             </div>
             <div class="col-1">
-                <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/04.png" alt="" />
+                <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/04.png" alt="" />
             </div>
         </div>
     </div>
     <div class="section section-even clear">
         <div class="landing-container">
             <div class="col-1">
-                <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/05.png" alt="" />
+                <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/05.png" alt="" />
             </div>
             <div class="col-2">
                 <div class="section-title">
-                    <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/05-icon.png" alt="icon 05"/>
+                    <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/05-icon.png" alt="icon 05"/>
                     <h2><?php _e('Shop page','yith-auctions-for-woocommerce');?></h2>
                 </div>
                 <p>
@@ -334,7 +334,7 @@
         <div class="landing-container">
             <div class="col-2">
                 <div class="section-title">
-                    <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/06-icon.png" alt="icon 06" />
+                    <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/06-icon.png" alt="icon 06" />
                     <h2><?php _e('Notification email','yith-auctions-for-woocommerce');?></h2>
                 </div>
                 <p>
@@ -342,18 +342,18 @@
                 </p>
             </div>
             <div class="col-1">
-                <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/06.png" alt="" />
+                <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/06.png" alt="" />
             </div>
         </div>
     </div>
     <div class="section section-even clear">
         <div class="landing-container">
             <div class="col-1">
-                <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/07.png" alt="" />
+                <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/07.png" alt="" />
             </div>
             <div class="col-2">
                 <div class="section-title">
-                    <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/07-icon.png" alt="icon 07"/>
+                    <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/07-icon.png" alt="icon 07"/>
                     <h2><?php _e('Custom badge','yith-auctions-for-woocommerce');?></h2>
                 </div>
                 <p>
@@ -369,7 +369,7 @@
         <div class="landing-container">
             <div class="col-2">
                 <div class="section-title">
-                    <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/08-icon.png" alt="icon 08" />
+                    <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/08-icon.png" alt="icon 08" />
                     <h2><?php _e('Widget','yith-auctions-for-woocommerce');?></h2>
                 </div>
                 <p>
@@ -377,18 +377,18 @@
                 </p>
             </div>
             <div class="col-1">
-                <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/08.png" alt="" />
+                <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/08.png" alt="" />
             </div>
         </div>
     </div>
     <div class="section section-even clear">
         <div class="landing-container">
             <div class="col-1">
-                <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/09.jpg" alt="" />
+                <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/09.jpg" alt="" />
             </div>
             <div class="col-2">
                 <div class="section-title">
-                    <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/09-icon.png" alt="icon 09"/>
+                    <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/09-icon.png" alt="icon 09"/>
                     <h2><?php _e('Extend the expiration date','yith-auctions-for-woocommerce');?></h2>
                 </div>
                 <p>
@@ -404,7 +404,7 @@
         <div class="landing-container">
             <div class="col-2">
                 <div class="section-title">
-                    <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/10-icon.png" />
+                    <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/10-icon.png" />
                     <h2><?php _e('Auction product list','yith-auctions-for-woocommerce');?></h2>
                 </div>
                 <p>
@@ -412,7 +412,7 @@
                 </p>
             </div>
             <div class="col-1">
-                <img src="<?php echo YITH_WCACT_ASSETS_URL ?>images/10.png" alt="" />
+                <img src="<?php echo KSF_WCACT_ASSETS_URL ?>images/10.png" alt="" />
             </div>
         </div>
     </div>
