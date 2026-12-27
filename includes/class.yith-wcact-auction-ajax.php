@@ -57,6 +57,13 @@ if ( !class_exists( 'YITH_WCACT_Auction_Ajax' ) ) {
         {
             add_action('wp_ajax_yith_wcact_add_bid', array($this, 'yith_wcact_add_bid'));
             add_action('wp_ajax_nopriv_yith_wcact_add_bid', array($this, 'redirect_to_my_account'));
+
+            /* Sealed-bid auction endpoints */
+            add_action('wp_ajax_submit_sealed_bid', array($this, 'yith_wcact_submit_sealed_bid'));
+            add_action('wp_ajax_nopriv_submit_sealed_bid', array($this, 'redirect_to_my_account'));
+            add_action('wp_ajax_sealed_bid_status', array($this, 'yith_wcact_sealed_bid_status'));
+            add_action('wp_ajax_nopriv_sealed_bid_status', array($this, 'redirect_to_my_account'));
+            add_action('wp_ajax_reveal_sealed_bids', array($this, 'yith_wcact_reveal_sealed_bids'));
         }
 
         /**
@@ -192,6 +199,143 @@ if ( !class_exists( 'YITH_WCACT_Auction_Ajax' ) ) {
                 wp_send_json($array);
             }
             die();
+        }
+
+        /* ------------------------------------------------------------------ */
+        /* Sealed-bid auction endpoints                                       */
+        /* ------------------------------------------------------------------ */
+
+        /**
+         * Build a SealedBidService instance with its dependencies.
+         *
+         * @return \Yith\Auctions\Services\SealedBidding\SealedBidService|null
+         */
+        private function sealed_bid_service()
+        {
+            global $wpdb;
+
+            if (!class_exists('\Yith\\Auctions\\Services\\SealedBidding\\SealedBidService')) {
+                return null;
+            }
+
+            $master_key = defined('WCACT_SEALED_BID_ENCRYPTION_KEY')
+                ? WCACT_SEALED_BID_ENCRYPTION_KEY
+                : '';
+
+            if ('' === $master_key) {
+                return null;
+            }
+
+            $repository = new \Yith\Auctions\Repository\SealedBidRepository($wpdb);
+            $encryption = new \Yith\Auctions\Services\Encryption\EncryptionManager($master_key);
+            $key_manager = new \Yith\Auctions\Services\Encryption\EncryptionKeyManager($wpdb);
+
+            return new \Yith\Auctions\Services\SealedBidding\SealedBidService(
+                $repository,
+                $encryption,
+                $key_manager,
+                $wpdb
+            );
+        }
+
+        /**
+         * Submit a sealed bid.
+         *
+         * @since 1.3.0
+         */
+        public function yith_wcact_submit_sealed_bid()
+        {
+            check_ajax_referer('yith_wcact_sealed_bid', 'nonce');
+
+            $user_id = get_current_user_id();
+            if (!$user_id) {
+                wp_send_json_error('You must be logged in to place a sealed bid.');
+            }
+
+            $auction_id = isset($_POST['auction_id']) ? absint($_POST['auction_id']) : 0;
+            $bid_amount = isset($_POST['bid_amount']) ? sanitize_text_field(wp_unslash($_POST['bid_amount'])) : '';
+
+            if (!$auction_id || '' === $bid_amount) {
+                wp_send_json_error('Missing required parameters.');
+            }
+
+            $service = $this->sealed_bid_service();
+            if (!$service) {
+                wp_send_json_error('Sealed-bid encryption is not configured.');
+            }
+
+            try {
+                $sealed_bid_id = $service->submitSealedBid($auction_id, $user_id, $bid_amount);
+                if (!$sealed_bid_id) {
+                    wp_send_json_error('Failed to store sealed bid.');
+                }
+
+                wp_send_json_success([
+                    'sealed_bid_id' => $sealed_bid_id,
+                    'message'       => __('Sealed bid submitted successfully.', 'yith-auctions-for-woocommerce'),
+                    'bid_status'    => 'SUBMITTED',
+                ]);
+            } catch (\Throwable $e) {
+                wp_send_json_error($e->getMessage());
+            }
+        }
+
+        /**
+         * Check sealed-bid status.
+         *
+         * @since 1.3.0
+         */
+        public function yith_wcact_sealed_bid_status()
+        {
+            check_ajax_referer('yith_wcact_sealed_bid', 'nonce');
+
+            $sealed_bid_id = isset($_GET['sealed_bid_id']) ? sanitize_text_field(wp_unslash($_GET['sealed_bid_id'])) : '';
+            if ('' === $sealed_bid_id) {
+                wp_send_json_error('Missing sealed_bid_id.');
+            }
+
+            $service = $this->sealed_bid_service();
+            if (!$service) {
+                wp_send_json_error('Sealed-bid encryption is not configured.');
+            }
+
+            $status = $service->getSealedBidStatus($sealed_bid_id);
+            if (!$status) {
+                wp_send_json_error('Sealed bid not found.');
+            }
+
+            wp_send_json_success($status);
+        }
+
+        /**
+         * Reveal all sealed bids for an auction (admin only).
+         *
+         * @since 1.3.0
+         */
+        public function yith_wcact_reveal_sealed_bids()
+        {
+            check_ajax_referer('yith_wcact_sealed_bid', 'nonce');
+
+            if (!current_user_can('manage_woocommerce')) {
+                wp_send_json_error('You do not have permission to reveal sealed bids.');
+            }
+
+            $auction_id = isset($_POST['auction_id']) ? absint($_POST['auction_id']) : 0;
+            if (!$auction_id) {
+                wp_send_json_error('Missing auction_id.');
+            }
+
+            $service = $this->sealed_bid_service();
+            if (!$service) {
+                wp_send_json_error('Sealed-bid encryption is not configured.');
+            }
+
+            try {
+                $result = $service->revealAllBids($auction_id);
+                wp_send_json_success($result);
+            } catch (\Throwable $e) {
+                wp_send_json_error($e->getMessage());
+            }
         }
     }
 }

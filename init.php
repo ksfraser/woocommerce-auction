@@ -25,6 +25,19 @@ if (!defined('ABSPATH')) {
 if (!defined('KSF_WCACT_VERSION')) {
     define('KSF_WCACT_VERSION', '1.2.4');
 }
+
+/**
+ * Master encryption key for sealed bids (AES-256-GCM).
+ *
+ * Must be exactly 32 bytes (256 bits). Define in wp-config.php before the
+ * plugin loads, e.g.:
+ *   define('WCACT_SEALED_BID_ENCRYPTION_KEY', 'your-32-byte-secret-key-here');
+ *
+ * If not defined, sealed-bid submission/reveal will fail closed (secure default).
+ */
+if (!defined('WCACT_SEALED_BID_ENCRYPTION_KEY')) {
+    define('WCACT_SEALED_BID_ENCRYPTION_KEY', '');
+}
 if (!defined('KSF_WCACT_FILE')) {
     define('KSF_WCACT_FILE', __FILE__);
 }
