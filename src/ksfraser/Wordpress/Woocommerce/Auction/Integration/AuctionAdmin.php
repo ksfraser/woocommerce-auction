@@ -62,6 +62,15 @@ final class AuctionAdmin
             'dashicons-tag',
             55
         );
+
+        add_submenu_page(
+            'ksf-wcact-auctions',
+            __('Sealed Bids', 'yith-auctions-for-woocommerce'),
+            __('Sealed Bids', 'yith-auctions-for-woocommerce'),
+            'manage_woocommerce',
+            'ksf-wcact-sealed-bids',
+            array($this, 'renderSealedBidsPage')
+        );
     }
 
     public function enqueueAssets(): void
@@ -99,6 +108,132 @@ final class AuctionAdmin
 
         echo '<div class="wrap"><h1>' . esc_html__('Auctions', 'yith-auctions-for-woocommerce') . '</h1>';
         echo '<p>' . esc_html__('Manage your auction products and settings.', 'yith-auctions-for-woocommerce') . '</p></div>';
+    }
+
+    /**
+     * Render the sealed-bid reveal admin page.
+     *
+     * Lists sealed auctions that are ready for reveal and allows the admin
+     * to trigger bid revelation via AJAX.
+     *
+     * @since 1.3.0
+     */
+    public function renderSealedBidsPage(): void
+    {
+        if (!current_user_can('manage_woocommerce')) {
+            wp_die(__('You do not have sufficient permissions to access this page.', 'yith-auctions-for-woocommerce'));
+        }
+
+        $nonce = wp_create_nonce('yith_wcact_sealed_bid');
+        $auctions = $this->getSealedAuctionsReadyForReveal();
+
+        echo '<div class="wrap"><h1>' . esc_html__('Sealed Bids - Reveal', 'yith-auctions-for-woocommerce') . '</h1>';
+        echo '<p>' . esc_html__('Auctions in the sealed-bid phase that are ready to be revealed.', 'yith-auctions-for-woocommerce') . '</p>';
+
+        if (empty($auctions)) {
+            echo '<p>' . esc_html__('No sealed-bid auctions are ready for reveal at this time.', 'yith-auctions-for-woocommerce') . '</p>';
+            echo '</div>';
+            return;
+        }
+
+        echo '<table class="wp-list-table widefat fixed striped">';
+        echo '<thead><tr>';
+        echo '<th>' . esc_html__('Auction', 'yith-auctions-for-woocommerce') . '</th>';
+        echo '<th>' . esc_html__('Ends', 'yith-auctions-for-woocommerce') . '</th>';
+        echo '<th>' . esc_html__('Bids', 'yith-auctions-for-woocommerce') . '</th>';
+        echo '<th>' . esc_html__('Action', 'yith-auctions-for-woocommerce') . '</th>';
+        echo '</tr></thead><tbody>';
+
+        foreach ($auctions as $auction) {
+            $product = wc_get_product($auction->ID);
+            if (!$product) {
+                continue;
+            }
+            $endTime = get_post_meta($auction->ID, '_yith_auction_to', true);
+            $bidCount = 0;
+            if (method_exists($product, 'is_sealed') && $product->is_sealed()) {
+                $repository = new \Yith\Auctions\Repository\SealedBidRepository($GLOBALS['wpdb']);
+                $bids = $repository->getReadyForReveal($auction->ID);
+                $bidCount = count($bids);
+            }
+            echo '<tr>';
+            echo '<td><strong>' . esc_html($product->get_name()) . '</strong> (ID: ' . esc_html($auction->ID) . ')</td>';
+            echo '<td>' . esc_html($endTime ? date('Y-m-d H:i', (int) $endTime) : '—') . '</td>';
+            echo '<td>' . esc_html($bidCount) . '</td>';
+            echo '<td>';
+            echo '<button type="button" class="button button-primary ksf-wcact-reveal-sealed" data-auction-id="' . esc_attr($auction->ID) . '" data-nonce="' . esc_attr($nonce) . '">';
+            echo esc_html__('Reveal Bids', 'yith-auctions-for-woocommerce');
+            echo '</button>';
+            echo '</td>';
+            echo '</tr>';
+        }
+
+        echo '</tbody></table>';
+        echo '<div id="ksf-wcact-sealed-reveal-result" style="margin-top:20px;"></div>';
+        echo '</div>';
+
+        // Inline admin JS for reveal buttons
+        echo '<script>
+        jQuery(document).ready(function($) {
+            $(".ksf-wcact-reveal-sealed").on("click", function(e) {
+                e.preventDefault();
+                var $btn = $(this);
+                var auctionId = $btn.data("auction-id");
+                var nonce = $btn.data("nonce");
+                var $result = $("#ksf-wcact-sealed-reveal-result");
+                $btn.prop("disabled", true).text("' . esc_js(__('Revealing...', 'yith-auctions-for-woocommerce')) . '");
+                $.post(ajaxurl, {
+                    action: "reveal_sealed_bids",
+                    auction_id: auctionId,
+                    nonce: nonce
+                }, function(response) {
+                    $btn.prop("disabled", false).text("' . esc_js(__('Reveal Bids', 'yith-auctions-for-woocommerce')) . '");
+                    if (response.success) {
+                        var data = response.data;
+                        $result.html("<div class=\"updated\"><p>" + "Revealed " + data.revealed_bids.length + " bid(s). Highest: " + (data.statistics && data.statistics.highest ? data.statistics.highest : "N/A") + "</p></div>");
+                        location.reload();
+                    } else {
+                        $result.html("<div class=\"error\"><p>" + (response.data || "' . esc_js(__('Reveal failed.', 'yith-auctions-for-woocommerce')) . '") + "</p></div>");
+                    }
+                }).fail(function() {
+                    $btn.prop("disabled", false).text("' . esc_js(__('Reveal Bids', 'yith-auctions-for-woocommerce')) . '");
+                    $result.html("<div class=\"error\"><p>' . esc_js(__('An error occurred.', 'yith-auctions-for-woocommerce')) . '</p></div>");
+                });
+            });
+        });
+        </script>';
+    }
+
+    /**
+     * Get sealed-bid auctions that are ready for reveal.
+     *
+     * @return array List of post objects
+     * @since 1.3.0
+     */
+    private function getSealedAuctionsReadyForReveal(): array
+    {
+        global $wpdb;
+
+        $auctions = $wpdb->get_results($wpdb->prepare(
+            "SELECT p.ID, p.post_title
+             FROM {$wpdb->posts} p
+             WHERE p.post_type = 'product'
+             AND p.post_status = 'publish'
+             AND EXISTS (
+                 SELECT 1 FROM {$wpdb->postmeta} pm
+                 WHERE pm.post_id = p.ID
+                 AND pm.meta_key = '_yith_auction_type'
+                 AND pm.meta_value = 'sealed'
+             )
+             AND (
+                 SELECT COUNT(*) FROM {$wpdb->prefix}wc_auction_sealed_bids sb
+                 WHERE sb.auction_id = p.ID AND sb.status = 'SUBMITTED'
+             ) > 0
+             ORDER BY p.post_title",
+            ARRAY_A
+        ));
+
+        return $auctions ?: array();
     }
 
     public function addProductFields(): void
@@ -167,7 +302,7 @@ final class AuctionAdmin
 
         if (isset($_POST['_yith_auction_type'])) {
             $type = sanitize_key(wp_unslash($_POST['_yith_auction_type']));
-            update_post_meta($productId, '_yith_auction_type', in_array($type, array('english', 'dutch'), true) ? $type : 'english');
+            update_post_meta($productId, '_yith_auction_type', in_array($type, array('english', 'dutch', 'sealed'), true) ? $type : 'english');
         }
         if (isset($_POST['_yith_auction_increment_strategy'])) {
             $strategy = sanitize_key(wp_unslash($_POST['_yith_auction_increment_strategy']));

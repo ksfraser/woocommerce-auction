@@ -221,6 +221,23 @@ final class AuctionFrontend
         if (function_exists('is_product') && is_product()) {
             wp_enqueue_style('ksf-wcact-frontend-css');
             wp_enqueue_script('ksf-wcact-frontend-js');
+
+            global $product;
+            if ($product && method_exists($product, 'is_sealed') && $product->is_sealed()) {
+                wp_register_script(
+                    'ksf-wcact-sealed-bid-js',
+                    KSF_WCACT_ASSETS_URL . 'js/sealed-bid.js',
+                    array('jquery'),
+                    KSF_WCACT_VERSION,
+                    true
+                );
+                wp_localize_script('ksf-wcact-sealed-bid-js', 'ksfSealedBid', array(
+                    'ajaxurl'   => admin_url('admin-ajax.php'),
+                    'nonce'     => wp_create_nonce('yith_wcact_sealed_bid'),
+                    'masterKey' => defined('WCACT_SEALED_BID_ENCRYPTION_KEY') ? WCACT_SEALED_BID_ENCRYPTION_KEY : '',
+                ));
+                wp_enqueue_script('ksf-wcact-sealed-bid-js');
+            }
         }
 
         do_action('ksf_wcact_enqueue_frontend_scripts');
@@ -228,6 +245,13 @@ final class AuctionFrontend
 
     public function printAddToCartTemplate(): void
     {
+        global $product;
+
+        if ($product && method_exists($product, 'is_sealed') && $product->is_sealed()) {
+            wc_get_template('single-product/add-to-cart/auction-sealed.php', array(), '', KSF_WCACT_TEMPLATE_PATH . 'woocommerce/');
+            return;
+        }
+
         wc_get_template('single-product/add-to-cart/auction.php', array(), '', KSF_WCACT_TEMPLATE_PATH . 'woocommerce/');
     }
 

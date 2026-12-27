@@ -123,16 +123,21 @@ class SealedBidService
      * Encrypts bid amount and stores sealed record.
      * User cannot modify bid once submitted (security).
      *
-     * @param int    $auction_id Auction ID
-     * @param int    $user_id User ID (WordPress user)
-     * @param string $bid_amount Bid amount (e.g., "100.50")
+     * If $encrypted_bid and $bid_hash are provided (client-side encryption),
+     * they are used directly and $bid_amount is only used for validation/display.
+     *
+     * @param int    $auction_id     Auction ID
+     * @param int    $user_id        User ID (WordPress user)
+     * @param string $bid_amount     Bid amount (e.g., "100.50") - plaintext for validation
+     * @param string $encrypted_bid  Optional: pre-encrypted bid (base64 of IV+ciphertext+tag)
+     * @param string $bid_hash       Optional: pre-computed SHA-256 hash of plaintext
      * @return string|false Sealed bid ID (UUID) or false on failure
      * @throws \InvalidArgumentException If inputs invalid
-     * @throws \RuntimeException If encryption fails
+     * @throws \RuntimeException If encryption or storage fails
      * @requirement REQ-SEALED-BID-SERVICE-001
      * @babok FR-406
      */
-    public function submitSealedBid(int $auction_id, int $user_id, string $bid_amount)
+    public function submitSealedBid(int $auction_id, int $user_id, string $bid_amount, string $encrypted_bid = null, string $bid_hash = null)
     {
         // Validate inputs
         $this->validateRequired($auction_id, 'auction_id');
@@ -157,51 +162,63 @@ class SealedBidService
         }
 
         try {
-            // Get active encryption key
-            $active_key = $this->key_manager->getActiveKey();
-            $key_id = $active_key['key_id'];
+            // Use pre-encrypted data (client-side encryption) or encrypt server-side
+            if ($encrypted_bid !== null && $bid_hash !== null) {
+                $encData = base64_decode($encrypted_bid, true);
+                if ($encData === false) {
+                    throw new \InvalidArgumentException('Invalid encrypted bid data');
+                }
+                $encryptedBid = $encData;
+                $bidHash = $bid_hash;
+                $activeKey = $this->key_manager->getActiveKey();
+                $keyId = $activeKey['key_id'];
+            } else {
+                // Get active encryption key
+                $activeKey = $this->key_manager->getActiveKey();
+                $keyId = $activeKey['key_id'];
 
-            // Encrypt bid amount
-            $encrypted_bid = $this->encryption->encrypt($bid_amount);
-            if (!$encrypted_bid) {
-                throw new \RuntimeException('Failed to encrypt bid');
+                // Encrypt bid amount
+                $encryptedBid = $this->encryption->encrypt($bid_amount);
+                if (!$encryptedBid) {
+                    throw new \RuntimeException('Failed to encrypt bid');
+                }
+
+                // Generate hash for comparison/verification
+                $bidHash = $this->encryption->hashPlaintext($bid_amount);
             }
 
-            // Generate hash for comparison/verification
-            $bid_hash = $this->encryption->hashPlaintext($bid_amount);
-
             // Create sealed bid record
-            $sealed_bid_id = $this->repository->createSealedBid(
+            $sealedBidId = $this->repository->createSealedBid(
                 $auction_id,
                 $user_id,
-                $encrypted_bid,
-                $bid_hash,
-                $key_id,
+                $encryptedBid,
+                $bidHash,
+                $keyId,
                 'SUBMITTED'
             );
 
-            if (!$sealed_bid_id) {
+            if (!$sealedBidId) {
                 throw new \RuntimeException('Failed to store sealed bid');
             }
 
             $this->logInfo(
                 'Sealed bid submitted successfully',
                 [
-                    'sealed_bid_id' => $sealed_bid_id,
-                    'auction_id' => $auction_id,
-                    'user_id' => $user_id,
+                    'sealed_bid_id' => $sealedBidId,
+                    'auction_id'    => $auction_id,
+                    'user_id'       => $user_id,
                 ]
             );
 
-            return $sealed_bid_id;
+            return $sealedBidId;
 
         } catch (\Exception $e) {
             $this->logError(
                 'Error submitting sealed bid',
                 [
                     'auction_id' => $auction_id,
-                    'user_id' => $user_id,
-                    'error' => $e->getMessage(),
+                    'user_id'    => $user_id,
+                    'error'      => $e->getMessage(),
                 ]
             );
             throw $e;

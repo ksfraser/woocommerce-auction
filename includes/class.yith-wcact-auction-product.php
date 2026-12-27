@@ -183,11 +183,15 @@ if ( ! class_exists( 'WC_Product_Auction' ) ) {
         public function get_auction_type() {
             $type = yit_get_prop($this, '_yith_auction_type', true);
             $type = $type ? sanitize_key((string) $type) : 'english';
-            return in_array($type, array('english', 'dutch'), true) ? $type : 'english';
+            return in_array($type, array('english', 'dutch', 'sealed'), true) ? $type : 'english';
         }
 
         public function is_dutch() {
             return $this->get_auction_type() === 'dutch';
+        }
+
+        public function is_sealed() {
+            return $this->get_auction_type() === 'sealed';
         }
 
         public function get_quantity() {

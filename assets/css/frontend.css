@@ -86,5 +86,41 @@ body {
     border: 1px solid #ffeeba;
     padding: 12px 20px;
     font-size: 1em;
+    font-weight: 600
+}
+
+/* Sealed-bid status messages */
+.ksf-wcact-sealed-notice {
+    font-size: 0.9em;
+    color: #666;
+    font-style: italic;
+    margin: 10px 0
+}
+.ksf-wcact-sealed-status {
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 0.95em;
     font-weight: 600;
+    display: none
+}
+.ksf-wcact-sealed-status.ksf-wcact-sealed-success {
+    display: block;
+    color: #155724;
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb
+}
+.ksf-wcact-sealed-status.ksf-wcact-sealed-error {
+    display: block;
+    color: #721c24;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb
+}
+#_sealed_actual_bid {
+    width: 40%
+}
+.ksf-wcact-sealed-form-bid label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 4px
 }
