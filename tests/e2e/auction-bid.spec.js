@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ksfLogin, ksfLogout, ksfGoto, ksfVerifyPage, ksfFill, BASE_URL } from '../../../ksf_common/helpers/auction-helpers.js';
+import { ksfLogin, ksfLogout, ksfGoto, ksfVerifyPage, ksfFill, BASE_URL } from '../../../ksf_common/helpers/wp-test-helpers.js';
 
 test.describe('Auction Frontend - Bid Placement', () => {
   test.beforeEach(async ({ page }) => {

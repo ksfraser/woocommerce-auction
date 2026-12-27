@@ -1,38 +1,16 @@
 <?php
 
-namespace Tests\Unit\Repository {
+namespace Tests\Unit\Repository;
 
 use PHPUnit\Framework\TestCase;
 use Mockery;
 use Yith\Auctions\Repository\SealedBidRepository;
 
-/**
- * SealedBidRepository Unit Tests
- *
- * Test suite for sealed bid persistence layer.
- *
- * @package Tests\Unit\Repository
- * @requirement REQ-SEALED-BID-STORAGE-001
- * @covers \Yith\Auctions\Repository\SealedBidRepository
- * @group unit
- * @group repository
- * @group sealed-bids
- */
 class SealedBidRepositoryTest extends TestCase
 {
-    /**
-     * @var SealedBidRepository Repository under test
-     */
     private SealedBidRepository $repository;
-
-    /**
-     * @var \Mockery\MockInterface Mock WPDB
-     */
     private \Mockery\MockInterface $wpdb;
 
-    /**
-     * Set up test fixtures.
-     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -42,44 +20,69 @@ class SealedBidRepositoryTest extends TestCase
         $this->repository = new SealedBidRepository($this->wpdb);
     }
 
-    /**
-     * Tear down test fixtures.
-     */
     protected function tearDown(): void
     {
         Mockery::close();
         parent::tearDown();
     }
 
-    /**
-     * Test creating a sealed bid successfully.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Create sealed bid
-     */
     public function test_create_sealed_bid_success(): void
     {
+        $auction_id = 123;
+        $user_id = 42;
+        $encrypted_bid = 'encrypted-bid-data';
+        $bid_hash = 'hash-of-plaintext';
+        $key_id = 'key-001';
+        $status = 'SUBMITTED';
+
         $this->wpdb->shouldReceive('insert')
+            ->with(
+                'wp_wc_auction_sealed_bids',
+                Mockery::on(function ($data) use ($auction_id, $user_id, $encrypted_bid, $bid_hash, $key_id, $status) {
+                    return $data['auction_id'] === $auction_id
+                        && $data['user_id'] === $user_id
+                        && $data['encrypted_bid'] === $encrypted_bid
+                        && $data['bid_hash'] === $bid_hash
+                        && $data['key_id'] === $key_id
+                        && $data['status'] === $status
+                        && isset($data['sealed_bid_id'])
+                        && isset($data['submitted_at'])
+                        && isset($data['created_at']);
+                }),
+                Mockery::any()
+            )
+            ->once()
+            ->andReturn(1);
+
+        $this->wpdb->shouldReceive('insert')
+            ->with(
+                'wp_wc_auction_sealed_bid_history',
+                Mockery::on(function ($data) use ($auction_id, $user_id) {
+                    return $data['auction_id'] === $auction_id
+                        && $data['user_id'] === $user_id
+                        && $data['event_type'] === 'SUBMITTED'
+                        && $data['description'] === 'Sealed bid submitted'
+                        && isset($data['history_id'])
+                        && isset($data['sealed_bid_id'])
+                        && isset($data['created_at']);
+                }),
+                Mockery::any()
+            )
+            ->once()
             ->andReturn(1);
 
         $result = $this->repository->createSealedBid(
-            123,
-            42,
-            'encrypted-bid-data',
-            'hash-of-plaintext',
-            'key-001',
-            'SUBMITTED'
+            $auction_id,
+            $user_id,
+            $encrypted_bid,
+            $bid_hash,
+            $key_id,
+            $status
         );
 
         $this->assertIsString($result);
     }
 
-    /**
-     * Test creating a sealed bid with default status.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Create sealed bid default status
-     */
     public function test_create_sealed_bid_default_status(): void
     {
         $this->wpdb->shouldReceive('insert')
@@ -96,12 +99,6 @@ class SealedBidRepositoryTest extends TestCase
         $this->assertIsString($result);
     }
 
-    /**
-     * Test creating a sealed bid with insert failure.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Create sealed bid failure
-     */
     public function test_create_sealed_bid_failure(): void
     {
         $this->wpdb->shouldReceive('insert')
@@ -120,15 +117,9 @@ class SealedBidRepositoryTest extends TestCase
         $this->assertFalse($result);
     }
 
-    /**
-     * Test getting a sealed bid by ID.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Get sealed bid by ID
-     */
     public function test_get_sealed_bid_by_id_found(): void
     {
-        $sealedBidId = 'uuid-sealed-bid';
+        $sealed_bid_id = 'uuid-sealed-bid';
         $expected = [
             'sealed_bid_id' => 'uuid-sealed-bid',
             'auction_id' => 123,
@@ -143,18 +134,12 @@ class SealedBidRepositoryTest extends TestCase
             ->with('mocked_query', ARRAY_A)
             ->andReturn($expected);
 
-        $result = $this->repository->getSealedBidById($sealedBidId);
+        $result = $this->repository->getSealedBidById($sealed_bid_id);
 
         $this->assertIsArray($result);
         $this->assertSame('uuid-sealed-bid', $result['sealed_bid_id']);
     }
 
-    /**
-     * Test getting a sealed bid by ID when not found.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Get sealed bid by ID not found
-     */
     public function test_get_sealed_bid_by_id_not_found(): void
     {
         $this->wpdb->shouldReceive('prepare')
@@ -169,15 +154,9 @@ class SealedBidRepositoryTest extends TestCase
         $this->assertNull($result);
     }
 
-    /**
-     * Test getting all bids for an auction.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Get bids for auction
-     */
     public function test_get_bids_for_auction(): void
     {
-        $auctionId = 123;
+        $auction_id = 123;
         $rows = [
             ['sealed_bid_id' => 'uuid-1', 'auction_id' => 123, 'user_id' => 42, 'status' => 'SUBMITTED'],
             ['sealed_bid_id' => 'uuid-2', 'auction_id' => 123, 'user_id' => 43, 'status' => 'REVEALED'],
@@ -190,21 +169,15 @@ class SealedBidRepositoryTest extends TestCase
             ->with('mocked_query', ARRAY_A)
             ->andReturn($rows);
 
-        $bids = $this->repository->getBidsForAuction($auctionId);
+        $bids = $this->repository->getBidsForAuction($auction_id);
 
         $this->assertCount(2, $bids);
         $this->assertIsArray($bids);
     }
 
-    /**
-     * Test getting bids for an auction with status filter.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Get bids for auction with status
-     */
     public function test_get_bids_for_auction_with_status(): void
     {
-        $auctionId = 123;
+        $auction_id = 123;
         $status = 'SUBMITTED';
         $rows = [
             ['sealed_bid_id' => 'uuid-1', 'auction_id' => 123, 'user_id' => 42, 'status' => 'SUBMITTED'],
@@ -217,22 +190,16 @@ class SealedBidRepositoryTest extends TestCase
             ->with('mocked_query', ARRAY_A)
             ->andReturn($rows);
 
-        $bids = $this->repository->getBidsForAuction($auctionId, $status);
+        $bids = $this->repository->getBidsForAuction($auction_id, $status);
 
         $this->assertCount(1, $bids);
         $this->assertSame('SUBMITTED', $bids[0]['status']);
     }
 
-    /**
-     * Test getting user's sealed bid for auction.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Get user sealed bid
-     */
     public function test_get_user_sealed_bid_found(): void
     {
-        $auctionId = 123;
-        $userId = 42;
+        $auction_id = 123;
+        $user_id = 42;
         $expected = [
             'sealed_bid_id' => 'uuid-sealed-bid',
             'auction_id' => 123,
@@ -247,18 +214,12 @@ class SealedBidRepositoryTest extends TestCase
             ->with('mocked_query', ARRAY_A)
             ->andReturn($expected);
 
-        $result = $this->repository->getUserSealedBid($auctionId, $userId);
+        $result = $this->repository->getUserSealedBid($auction_id, $user_id);
 
         $this->assertIsArray($result);
         $this->assertSame(42, $result['user_id']);
     }
 
-    /**
-     * Test getting user's sealed bid when not found.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Get user sealed bid not found
-     */
     public function test_get_user_sealed_bid_not_found(): void
     {
         $this->wpdb->shouldReceive('prepare')
@@ -273,15 +234,9 @@ class SealedBidRepositoryTest extends TestCase
         $this->assertNull($result);
     }
 
-    /**
-     * Test getting bids ready for reveal.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Get ready for reveal
-     */
     public function test_get_ready_for_reveal(): void
     {
-        $auctionId = 123;
+        $auction_id = 123;
         $rows = [
             ['sealed_bid_id' => 'uuid-1', 'auction_id' => 123, 'user_id' => 42, 'status' => 'SUBMITTED'],
             ['sealed_bid_id' => 'uuid-2', 'auction_id' => 123, 'user_id' => 43, 'status' => 'SUBMITTED'],
@@ -294,21 +249,15 @@ class SealedBidRepositoryTest extends TestCase
             ->with('mocked_query', ARRAY_A)
             ->andReturn($rows);
 
-        $bids = $this->repository->getReadyForReveal($auctionId);
+        $bids = $this->repository->getReadyForReveal($auction_id);
 
         $this->assertCount(2, $bids);
         $this->assertIsArray($bids);
     }
 
-    /**
-     * Test getting bids ready for reveal with no results.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Get ready for reveal empty
-     */
     public function test_get_ready_for_reveal_empty(): void
     {
-        $auctionId = 123;
+        $auction_id = 123;
 
         $this->wpdb->shouldReceive('prepare')
             ->andReturn('mocked_query');
@@ -317,56 +266,63 @@ class SealedBidRepositoryTest extends TestCase
             ->with('mocked_query', ARRAY_A)
             ->andReturn([]);
 
-        $bids = $this->repository->getReadyForReveal($auctionId);
+        $bids = $this->repository->getReadyForReveal($auction_id);
 
         $this->assertSame([], $bids);
     }
 
-    /**
-     * Test updating bid status to REVEALED.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Update bid status revealed
-     */
     public function test_update_bid_status_revealed(): void
     {
-        $sealedBidId = 'uuid-sealed-bid';
-        $newStatus = 'REVEALED';
-        $plaintextHash = 'hash-of-plaintext';
+        $sealed_bid_id = 'uuid-sealed-bid';
+        $new_status = 'REVEALED';
+        $plaintext_hash = 'hash-of-plaintext';
 
         $this->wpdb->shouldReceive('update')
+            ->with(
+                'wp_wc_auction_sealed_bids',
+                Mockery::on(function ($data) use ($new_status, $plaintext_hash) {
+                    return $data['status'] === $new_status
+                        && isset($data['revealed_at'])
+                        && $data['plaintext_hash'] === $plaintext_hash
+                        && isset($data['updated_at']);
+                }),
+                ['sealed_bid_id' => $sealed_bid_id],
+                ['%s', '%s', '%s', '%s'],
+                ['%s']
+            )
+            ->once()
             ->andReturn(1);
 
-        $result = $this->repository->updateBidStatus($sealedBidId, $newStatus, $plaintextHash);
+        $result = $this->repository->updateBidStatus($sealed_bid_id, $new_status, $plaintext_hash);
 
         $this->assertTrue($result);
     }
 
-    /**
-     * Test updating bid status to non-REVEALED.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Update bid status non-revealed
-     */
     public function test_update_bid_status_non_revealed(): void
     {
-        $sealedBidId = 'uuid-sealed-bid';
-        $newStatus = 'REJECTED';
+        $sealed_bid_id = 'uuid-sealed-bid';
+        $new_status = 'REJECTED';
 
         $this->wpdb->shouldReceive('update')
+            ->with(
+                'wp_wc_auction_sealed_bids',
+                Mockery::on(function ($data) use ($new_status) {
+                    return $data['status'] === $new_status
+                        && !isset($data['revealed_at'])
+                        && !isset($data['plaintext_hash']);
+                }),
+                ['sealed_bid_id' => $sealed_bid_id],
+                Mockery::any(),
+                Mockery::any()
+            )
+            ->once()
             ->andReturn(1);
 
-        $result = $this->repository->updateBidStatus($sealedBidId, $newStatus);
+        $result = $this->repository->updateBidStatus($sealed_bid_id, $new_status);
 
         $this->assertTrue($result);
     }
 
-    /**
-     * Test updating bid status with failure.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Update bid status failure
-     */
     public function test_update_bid_status_failure(): void
     {
         $this->wpdb->shouldReceive('update')
@@ -377,40 +333,42 @@ class SealedBidRepositoryTest extends TestCase
         $this->assertFalse($result);
     }
 
-    /**
-     * Test recording sealed bid history.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: Record history
-     */
     public function test_record_history_success(): void
     {
-        $sealedBidId = 'uuid-sealed-bid';
-        $auctionId = 123;
-        $userId = 42;
-        $eventType = 'SUBMITTED';
+        $sealed_bid_id = 'uuid-sealed-bid';
+        $auction_id = 123;
+        $user_id = 42;
+        $event_type = 'SUBMITTED';
         $description = 'Sealed bid submitted';
 
         $this->wpdb->shouldReceive('insert')
+            ->with(
+                'wp_wc_auction_sealed_bid_history',
+                Mockery::on(function ($data) use ($sealed_bid_id, $auction_id, $user_id, $event_type, $description) {
+                    return $data['sealed_bid_id'] === $sealed_bid_id
+                        && $data['auction_id'] === $auction_id
+                        && $data['user_id'] === $user_id
+                        && $data['event_type'] === $event_type
+                        && $data['description'] === $description
+                        && isset($data['history_id'])
+                        && isset($data['created_at']);
+                }),
+                Mockery::any()
+            )
+            ->once()
             ->andReturn(1);
 
         $result = $this->repository->recordHistory(
-            $sealedBidId,
-            $auctionId,
-            $userId,
-            $eventType,
+            $sealed_bid_id,
+            $auction_id,
+            $user_id,
+            $event_type,
             $description
         );
 
         $this->assertTrue($result);
     }
 
-    /**
-     * Test recording sealed bid history with failure.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: Record history failure
-     */
     public function test_record_history_failure(): void
     {
         $this->wpdb->shouldReceive('insert')
@@ -427,15 +385,9 @@ class SealedBidRepositoryTest extends TestCase
         $this->assertFalse($result);
     }
 
-    /**
-     * Test getting sealed bid history.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: Get history
-     */
     public function test_get_history(): void
     {
-        $sealedBidId = 'uuid-sealed-bid';
+        $sealed_bid_id = 'uuid-sealed-bid';
         $rows = [
             [
                 'sealed_bid_id' => 'uuid-sealed-bid',
@@ -453,21 +405,15 @@ class SealedBidRepositoryTest extends TestCase
             ->with('mocked_query', ARRAY_A)
             ->andReturn($rows);
 
-        $history = $this->repository->getHistory($sealedBidId);
+        $history = $this->repository->getHistory($sealed_bid_id);
 
         $this->assertCount(1, $history);
         $this->assertIsArray($history);
     }
 
-    /**
-     * Test getting sealed bid history when empty.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: Get history empty
-     */
     public function test_get_history_empty(): void
     {
-        $sealedBidId = 'uuid-sealed-bid';
+        $sealed_bid_id = 'uuid-sealed-bid';
 
         $this->wpdb->shouldReceive('prepare')
             ->andReturn('mocked_query');
@@ -476,20 +422,14 @@ class SealedBidRepositoryTest extends TestCase
             ->with('mocked_query', ARRAY_A)
             ->andReturn([]);
 
-        $history = $this->repository->getHistory($sealedBidId);
+        $history = $this->repository->getHistory($sealed_bid_id);
 
         $this->assertSame([], $history);
     }
 
-    /**
-     * Test getting unrevealed bids.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Get unrevealed bids
-     */
     public function test_get_unrevealed_bids(): void
     {
-        $auctionId = 123;
+        $auction_id = 123;
         $rows = [
             ['sealed_bid_id' => 'uuid-1', 'auction_id' => 123, 'user_id' => 42, 'status' => 'SUBMITTED', 'revealed_at' => null],
         ];
@@ -501,26 +441,20 @@ class SealedBidRepositoryTest extends TestCase
             ->with('mocked_query', ARRAY_A)
             ->andReturn($rows);
 
-        $bids = $this->repository->getUnrevealedBids($auctionId);
+        $bids = $this->repository->getUnrevealedBids($auction_id);
 
         $this->assertCount(1, $bids);
         $this->assertIsArray($bids);
     }
 
-    /**
-     * Test deleting a sealed bid.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: Delete sealed bid
-     */
     public function test_delete_sealed_bid_success(): void
     {
-        $sealedBidId = 'uuid-sealed-bid';
+        $sealed_bid_id = 'uuid-sealed-bid';
 
         $this->wpdb->shouldReceive('delete')
             ->with(
                 'wp_wc_auction_sealed_bid_history',
-                ['sealed_bid_id' => $sealedBidId],
+                ['sealed_bid_id' => $sealed_bid_id],
                 ['%s']
             )
             ->once()
@@ -529,23 +463,17 @@ class SealedBidRepositoryTest extends TestCase
         $this->wpdb->shouldReceive('delete')
             ->with(
                 'wp_wc_auction_sealed_bids',
-                ['sealed_bid_id' => $sealedBidId],
+                ['sealed_bid_id' => $sealed_bid_id],
                 ['%s']
             )
             ->once()
             ->andReturn(1);
 
-        $result = $this->repository->deleteSealedBid($sealedBidId);
+        $result = $this->repository->deleteSealedBid($sealed_bid_id);
 
         $this->assertTrue($result);
     }
 
-    /**
-     * Test deleting a sealed bid with failure.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-AUDIT-TRAIL-001: Delete sealed bid failure
-     */
     public function test_delete_sealed_bid_failure(): void
     {
         $this->wpdb->shouldReceive('delete')
@@ -556,15 +484,9 @@ class SealedBidRepositoryTest extends TestCase
         $this->assertFalse($result);
     }
 
-    /**
-     * Test getting auction bid statistics.
-     *
-     * @test
-     * @requirement REQ-SEALED-BID-STORAGE-001: Get auction statistics
-     */
     public function test_get_auction_statistics(): void
     {
-        $auctionId = 123;
+        $auction_id = 123;
         $rows = [
             ['status' => 'SUBMITTED', 'count' => '3'],
             ['status' => 'REVEALED', 'count' => '2'],
@@ -577,7 +499,7 @@ class SealedBidRepositoryTest extends TestCase
             ->with('mocked_query', ARRAY_A)
             ->andReturn($rows);
 
-        $stats = $this->repository->getAuctionStatistics($auctionId);
+        $stats = $this->repository->getAuctionStatistics($auction_id);
 
         $this->assertIsArray($stats);
         $this->assertArrayHasKey('SUBMITTED', $stats);
@@ -586,5 +508,4 @@ class SealedBidRepositoryTest extends TestCase
         $this->assertSame(2, $stats['REVEALED']);
         $this->assertArrayHasKey('total', $stats);
     }
-}
 }
