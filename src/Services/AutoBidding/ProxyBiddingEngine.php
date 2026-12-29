@@ -159,10 +159,16 @@ class ProxyBiddingEngine
         Money $proxy_bid,
         callable $increment_calculator
     ): Money {
-        // If proxy bid wins, winning amount is competing bid + increment
+        // If proxy bid wins, winning amount is competing bid + increment,
+        // but never above the auto-bidder's maximum (eBay semantics).
         if ($this->doesProxyBidWin($proxy_bid, $competing_bid)) {
             $increment = $increment_calculator($competing_bid->asFloat());
-            return $competing_bid->add(Money::fromFloat($increment));
+            $winning = $competing_bid->add(Money::fromFloat($increment));
+            if ($winning->greaterThan($auto_bid_maximum)) {
+                return $auto_bid_maximum;
+            }
+
+            return $winning;
         }
 
         // Competing bid wins

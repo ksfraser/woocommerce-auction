@@ -50,14 +50,16 @@ Traceability is bidirectional: every requirement has code and at least one passi
 | **EVENT-001** | **NEW** | **Event product types: open/general/assigned seating, seating classes** | **REQ-EVENT-001** | **`src/ksfraser/Wordpress/Woocommerce/Auction/Domain/Event/{EventProduct,SeatingType,SeatingClass}.php`** | **`tests/Unit/Domain/EventProductTest.php`** | **UC-100** | **FR-400** | **Implemented, tested (see FR-400)** |
 | **EVENT-002** | **NEW** | **Ticket domain model: check-in, cancel, accept terms with state transitions** | **REQ-EVENT-002** | **`src/ksfraser/Wordpress/Woocommerce/Auction/Domain/Event/{Ticket,TicketBarcode,TicketStatus}.php`** | **`tests/Unit/Domain/TicketTest.php`** | **UC-100** | **FR-401** | **Implemented, tested (see FR-401)** |
 | **CLEARANCE-001** | **NEW** | **Inventory hold: regular stock held before activation; clearance items exempt from hold** | **REQ-CART-003** | **`src/ksfraser/Wordpress/Woocommerce/Auction/Domain/{StockType,InventoryHoldPolicy,InventoryHoldDecision,DefaultInventoryHoldPolicy}.php`, `src/ksfraser/Wordpress/Woocommerce/Auction/Service/{InventoryHoldManager,StockAdapter}.php`** | **`tests/Unit/Domain/InventoryHoldPolicyTest.php`, `tests/Unit/Service/InventoryHoldManagerTest.php`** | **UC-100** | **FR-304** | **Implemented, tested (see FR-304)** |
+| **SEALED-001** | **NEW** | **Sealed-bid submission: client encrypts bid (AES-256-GCM), server stores ciphertext + SHA-256 hash; fail-closed without master key** | **REQ-SEALED-001..008, REQ-SEALED-BID-SERVICE-001, REQ-SEALED-BID-ENCRYPTION-001, REQ-SEALED-BID-DATABASE-001** | **`src/Services/SealedBidding/SealedBidService.php`, `src/Services/SealedBidding/AuctionStateManager.php`, `src/Repository/SealedBidRepository.php`, `src/Services/Encryption/{EncryptionManager,EncryptionKeyManager}.php`, `src/Database/SealedBiddingMigration.php`, `src/.../AuctionAjaxHandler.php` (submit/sealed_bid_status/reveal), `assets/js/sealed-bid.js` (Web Crypto), `templates/.../auction-sealed.php`, `init.php` (`WCACT_SEALED_BID_ENCRYPTION_KEY`)** | **`tests/unit/Repository/SealedBidRepositoryTest.php` (22 tests pass)** | **UAT blocked (needs `WCACT_SEALED_BID_ENCRYPTION_KEY` + active key row + sealed product on 8091)** | **UC-003** | **FR-406** | **Implemented, partially tested** |
+| **SEALED-002** | **NEW** | **Sealed-bid reveal: admin-triggered decryption + hash verification at auction end; audit history; key rotation** | **REQ-SEALED-BID-AUDIT-TRAIL-001, REQ-SEALED-BID-KEY-ROTATION-001, REQ-SEALED-BID-KEY-VERSIONING-001, REQ-SEALED-BID-STATE-MACHINE-001, REQ-SEALED-BID-STORAGE-001, REQ-SEALED-BID-WORKFLOW-001, REQ-SEALED-BID-AUTH-001** | **`src/Services/SealedBidding/SealedBidService::revealAllBids()`, `checkKeyRotation()`, `cleanupExpiredKeys()`, `getKeyStatistics()`; `src/ksfraser/.../AuctionAdmin::renderSealedBidsPage()`; `src/Database/SealedBiddingMigration.php`** | **None yet (reveal path exercised via AJAX handler; unit tests planned)** | **UAT blocked (same prereqs as SEALED-001)** | **UC-006** | **FR-406** | **Implemented, not tested** |
 
 ## Coverage Summary
 
-- Requirements with code: 45 (36 legacy + 9 new Event/clearance)
-- Requirements with automated tests: 34 (existing domain + service tests)
-- Requirements planned for test (Big Pickle): 8 (repository tests, integration tests, AuctionFrontend, AdminCloneScreen)
+- Requirements with code: 47 (36 legacy + 9 new Event/clearance + 2 Sealed Bid)
+- Requirements with automated tests: 35 (existing domain + service tests + SealedBidRepository)
+- Requirements planned for test (Big Pickle): 9 (repository tests, integration tests, AuctionFrontend, AdminCloneScreen, SealedBid reveal)
 - Requirements with no code/test (legacy superseded): 6 (BR-001, FR-001, FR-002, FR-006, FR-007 partial — legacy `includes/` code superseded by PSR-4)
-- **Overall automated coverage: ~76% of requirements (34/45) with passing or planned tests**
+- **Overall automated coverage: ~74% of requirements (35/47) with passing or planned tests**
 
 ## @babok Tag Coverage (by file)
 

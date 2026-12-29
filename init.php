@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('KSF_WCACT_VERSION')) {
-    define('KSF_WCACT_VERSION', '1.2.4');
+    define('KSF_WCACT_VERSION', '1.2.5');
 }
 
 /**
@@ -71,22 +71,33 @@ if (file_exists($ksfAutoload)) {
     require_once $ksfAutoload;
 }
 
+/**
+ * Local autoloader for namespaces not covered by Composer:
+ *  - WC\Auction\   -> src/  + includes/
+ *  - Yith\Auctions\ -> src/
+ *
+ * ksfraser\* is resolved by Composer (vendor/autoload.php) via the
+ * ksfraser/wordpress and ksfraser/woocommerce packages.
+ */
 spl_autoload_register(static function (string $class): void {
     $prefixes = array(
-        'ksfraser\\' => __DIR__ . '/src/ksfraser/',
-        'ksfraser\\Wordpress\\Woocommerce\\' => __DIR__ . '/../ksf_Woocommerce/src/',
-        'ksfraser\\Wordpress\\' => __DIR__ . '/../ksf_Wordpress/src/',
+        'WC\\Auction\\'   => array(__DIR__ . '/src/', __DIR__ . '/includes/'),
+        'Yith\\Auctions\\' => __DIR__ . '/src/',
     );
 
-    foreach ($prefixes as $prefix => $baseDir) {
+    foreach ($prefixes as $prefix => $baseDirs) {
         if (strncmp($class, $prefix, strlen($prefix)) !== 0) {
             continue;
         }
 
         $relative = str_replace('\\', '/', substr($class, strlen($prefix)));
-        $file = $baseDir . $relative . '.php';
-        if (is_file($file)) {
-            require_once $file;
+        $dirs = is_array($baseDirs) ? $baseDirs : array($baseDirs);
+        foreach ($dirs as $baseDir) {
+            $file = $baseDir . $relative . '.php';
+            if (is_file($file)) {
+                require_once $file;
+                return;
+            }
         }
 
         return;

@@ -163,7 +163,7 @@ class SealedBidService
 
         try {
             // Use pre-encrypted data (client-side encryption) or encrypt server-side
-            if ($encrypted_bid !== null && $bid_hash !== null) {
+            if ($encrypted_bid !== '' && $bid_hash !== '') {
                 $encData = base64_decode($encrypted_bid, true);
                 if ($encData === false) {
                     throw new \InvalidArgumentException('Invalid encrypted bid data');

@@ -5,8 +5,8 @@
   "license": "GPL-3.0-or-later",
   "require": {
     "php": ">=7.3",
-    "ksfraser/wordpress": "dev-main as 0.1.0",
-    "ksfraser/woocommerce": "dev-main",
+    "ksfraser/wordpress": "dev-main as 0.1.1",
+    "ksfraser/woocommerce": "dev-main as 0.1.1",
     "defuse/php-encryption": "^2.4",
     "ksfraser/html": "^1.0",
     "tecnickcom/tcpdf": "^6.11",
